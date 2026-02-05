@@ -1,0 +1,233 @@
+﻿@model BeyondSportsNamibia.Models.ViewModels.SubStatsViewModel
+
+@{
+    ViewData["Title"] = "Test Scoring";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Assessments</a></li>
+                    <li class="breadcrumb-item"><a asp-action="AssessmentDetails" asp-route-id="@Model.AssessmentId">Assessment Details</a></li>
+                    <li class="breadcrumb-item active">Test Scoring</li>
+                </ol>
+            </nav>
+            <h2>Test Scoring - @Model.PlayerName</h2>
+            <p class="text-muted">Team: @Model.TeamName | Date: @Model.AssessmentDate.ToString("dd MMM yyyy")</p>
+        </div>
+    </div>
+
+    <form asp-action="SubmitTestScores" method="post">
+        <input type="hidden" name="assessmentId" value="@Model.AssessmentId" />
+
+        <!-- Fitness Tests Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Fitness Tests (25% Weight)</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Score each test from 0-10 (10 being best)</p>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Test Type</th>
+                                <th>Test Name</th>
+                                <th width="150">Score/Rating (0-10)</th>
+                                <th width="200">Result Value</th>
+                                <th width="100">Unit</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.FitnessTestInputs.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="fitnessTests[@i].TestType" value="@Model.FitnessTestInputs[i].TestType" />
+                                        @Model.FitnessTestInputs[i].TestType
+                                    </td>
+                                    <td>
+                                        <input type="hidden" name="fitnessTests[@i].TestName" value="@Model.FitnessTestInputs[i].TestName" />
+                                        @Model.FitnessTestInputs[i].TestName
+                                    </td>
+                                    <td>
+                                        <input type="number" name="fitnessTests[@i].Rating"
+                                               class="form-control" min="0" max="10" step="0.1"
+                                               value="@Model.FitnessTestInputs[i].Rating" />
+                                    </td>
+                                    <td>
+                                        <input type="number" name="fitnessTests[@i].ScoreValue"
+                                               class="form-control" step="0.01"
+                                               value="@Model.FitnessTestInputs[i].ScoreValue" />
+                                    </td>
+                                    <td>
+                                        <select name="fitnessTests[@i].ScoreUnit" class="form-control">
+                                            <option value="">Select unit</option>
+                                            <option value="seconds">seconds</option>
+                                            <option value="meters">meters</option>
+                                            <option value="reps">reps</option>
+                                            <option value="level">level</option>
+                                            <option value="shuttles">shuttles</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="fitnessTests[@i].Notes"
+                                               class="form-control"
+                                               value="@Model.FitnessTestInputs[i].Notes" />
+                                    </td>
+                                </tr>
+                            }
+                            <!-- Beep Test Row -->
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="fitnessTests[@Model.FitnessTestInputs.Count].TestType" value="Endurance" />
+                                    Endurance
+                                </td>
+                                <td>
+                                    <input type="hidden" name="fitnessTests[@Model.FitnessTestInputs.Count].TestName" value="Beep Test" />
+                                    Beep Test
+                                </td>
+                                <td>
+                                    <input type="number" name="fitnessTests[@Model.FitnessTestInputs.Count].Rating"
+                                           class="form-control" min="0" max="10" step="0.1"
+                                           placeholder="0-10" />
+                                </td>
+                                <td>
+                                    <input type="number" name="fitnessTests[@Model.FitnessTestInputs.Count].ScoreValue"
+                                           class="form-control" step="0.01"
+                                           placeholder="e.g., 12.5" />
+                                </td>
+                                <td>
+                                    <select name="fitnessTests[@Model.FitnessTestInputs.Count].ScoreUnit" class="form-control">
+                                        <option value="level">level</option>
+                                        <option value="shuttles">shuttles</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" name="fitnessTests[@Model.FitnessTestInputs.Count].Notes"
+                                           class="form-control"
+                                           placeholder="e.g., VO2 max estimate" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Beep Test Scoring Guide:</strong><br />
+                    0-5: Below average<br />
+                    5-7: Average<br />
+                    7-9: Good<br />
+                    9-10: Excellent
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Tests Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Skill Tests (50% Weight)</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Score each skill from 0-10 (10 being best)</p>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Skill Category</th>
+                                <th>Test Name</th>
+                                <th width="150">Rating (0-10)</th>
+                                <th width="150">Attempts</th>
+                                <th width="150">Successful</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.SkillTestInputs.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="skillTests[@i].SkillCategory" value="@Model.SkillTestInputs[i].SkillCategory" />
+                                        @Model.SkillTestInputs[i].SkillCategory
+                                    </td>
+                                    <td>
+                                        <input type="hidden" name="skillTests[@i].TestName" value="@Model.SkillTestInputs[i].TestName" />
+                                        @Model.SkillTestInputs[i].TestName
+                                    </td>
+                                    <td>
+                                        <input type="number" name="skillTests[@i].Rating"
+                                               class="form-control" min="0" max="10" step="0.1"
+                                               value="@Model.SkillTestInputs[i].Rating" />
+                                    </td>
+                                    <td>
+                                        <input type="number" name="skillTests[@i].Attempts"
+                                               class="form-control" min="0"
+                                               value="@Model.SkillTestInputs[i].Attempts" />
+                                    </td>
+                                    <td>
+                                        <input type="number" name="skillTests[@i].Successful"
+                                               class="form-control" min="0"
+                                               value="@Model.SkillTestInputs[i].Successful" />
+                                    </td>
+                                    <td>
+                                        <input type="text" name="skillTests[@i].Notes"
+                                               class="form-control"
+                                               value="@Model.SkillTestInputs[i].Notes" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12 text-center">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Save Test Scores
+                </button>
+                <a asp-action="AssessmentDetails" asp-route-id="@Model.AssessmentId" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Auto-calculate success rate for skill tests
+            $('input[name*="Attempts"], input[name*="Successful"]').on('input', function() {
+                var row = $(this).closest('tr');
+                var attempts = parseInt(row.find('input[name*="Attempts"]').val()) || 0;
+                var successful = parseInt(row.find('input[name*="Successful"]').val()) || 0;
+
+                if (attempts > 0) {
+                    var successRate = (successful / attempts * 100).toFixed(1);
+                    row.find('td:nth-child(3) input').val(successRate > 10 ? 10 : successRate);
+                }
+            });
+
+            // Beep test specific scoring
+            $('input[name*="ScoreValue"][placeholder*="12.5"]').on('input', function() {
+                var value = parseFloat($(this).val()) || 0;
+                var ratingInput = $(this).closest('tr').find('input[name*="Rating"]');
+
+                // Simple beep test to rating conversion
+                if (value <= 5) ratingInput.val(3);
+                else if (value <= 7) ratingInput.val(5);
+                else if (value <= 9) ratingInput.val(7);
+                else if (value <= 11) ratingInput.val(8);
+                else if (value <= 13) ratingInput.val(9);
+                else ratingInput.val(10);
+            });
+        });
+    </script>
+}

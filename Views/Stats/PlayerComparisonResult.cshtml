@@ -1,0 +1,506 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "Player Comparison Result";
+    var player1 = Model.Player1;
+    var player2 = Model.Player2;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Player Comparison</h1>
+                <div>
+                    <a asp-action="PlayerComparison" class="btn btn-secondary">New Comparison</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Player Headers -->
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">@player1.Name</h4>
+                </div>
+                <div class="card-body">
+                    <div class="player-avatar mb-3">
+                        <div class="avatar-circle bg-primary">
+                            <span class="avatar-initials">@GetInitials(player1.Name)</span>
+                        </div>
+                    </div>
+                    <p class="mb-1">
+                        <strong>Position:</strong>
+                        <span class="badge bg-info">@player1.Stats.Player?.Position</span>
+                    </p>
+                    <p class="mb-1">
+                        <strong>Team:</strong>
+                        <span class="badge bg-success">@(player1.Stats.Player?.TeamMemberships?.FirstOrDefault()?.Team?.TeamName ?? "No Team")</span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Season:</strong> @player1.Stats.SeasonYear
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2 text-center align-self-center">
+            <h1 class="text-muted">VS</h1>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card text-center">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">@player2.Name</h4>
+                </div>
+                <div class="card-body">
+                    <div class="player-avatar mb-3">
+                        <div class="avatar-circle bg-success">
+                            <span class="avatar-initials">@GetInitials(player2.Name)</span>
+                        </div>
+                    </div>
+                    <p class="mb-1">
+                        <strong>Position:</strong>
+                        <span class="badge bg-info">@player2.Stats.Player?.Position</span>
+                    </p>
+                    <p class="mb-1">
+                        <strong>Team:</strong>
+                        <span class="badge bg-success">@(player2.Stats.Player?.TeamMemberships?.FirstOrDefault()?.Team?.TeamName ?? "No Team")</span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Season:</strong> @player2.Stats.SeasonYear
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Comparison -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Statistics Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Statistic</th>
+                                    <th class="text-center">@player1.Name</th>
+                                    <th class="text-center">@player2.Name</th>
+                                    <th class="text-center">Advantage</th>
+                                    <th class="text-center">Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var p1Stats = player1.Stats;
+                                    var p2Stats = player2.Stats;
+
+                                    var stats = new[]
+                                    {
+                                                                new { Name = "Games Played", P1 = p1Stats.GamesPlayed, P2 = p2Stats.GamesPlayed, HigherIsBetter = true },
+                                                                new { Name = "Goals", P1 = p1Stats.GoalsScored, P2 = p2Stats.GoalsScored, HigherIsBetter = true },
+                                                                new { Name = "Assists", P1 = p1Stats.Assists, P2 = p2Stats.Assists, HigherIsBetter = true },
+                                                                new { Name = "Scores", P1 = p1Stats.Scores, P2 = p2Stats.Scores, HigherIsBetter = true },
+                                                                new { Name = "Pass Accuracy", P1 = p1Stats.PassesCompleted + p1Stats.PassesFailed > 0 ?
+                                                                (decimal)p1Stats.PassesCompleted / (p1Stats.PassesCompleted + p1Stats.PassesFailed) * 100 : 0,
+                                                                P2 = p2Stats.PassesCompleted + p2Stats.PassesFailed > 0 ?
+                                                                (decimal)p2Stats.PassesCompleted / (p2Stats.PassesCompleted + p2Stats.PassesFailed) * 100 : 0,
+                                                                HigherIsBetter = true },
+                                                                new { Name = "Tackle Success", P1 = p1Stats.TacklesCompleted + p1Stats.TacklesFailed > 0 ?
+                                                                (decimal)p1Stats.TacklesCompleted / (p1Stats.TacklesCompleted + p1Stats.TacklesFailed) * 100 : 0,
+                                                                P2 = p2Stats.TacklesCompleted + p2Stats.TacklesFailed > 0 ?
+                                                                (decimal)p2Stats.TacklesCompleted / (p2Stats.TacklesCompleted + p2Stats.TacklesFailed) * 100 : 0,
+                                                                HigherIsBetter = true },
+                                                                new { Name = "Goals/Game", P1 = p1Stats.GamesPlayed > 0 ? (decimal)p1Stats.GoalsScored / p1Stats.GamesPlayed : 0,
+                                                                P2 = p2Stats.GamesPlayed > 0 ? (decimal)p2Stats.GoalsScored / p2Stats.GamesPlayed : 0,
+                                                                HigherIsBetter = true },
+                                                                new { Name = "Assists/Game", P1 = p1Stats.GamesPlayed > 0 ? (decimal)p1Stats.Assists / p1Stats.GamesPlayed : 0,
+                                                                P2 = p2Stats.GamesPlayed > 0 ? (decimal)p2Stats.Assists / p2Stats.GamesPlayed : 0,
+                                                                HigherIsBetter = true }
+                                                                };
+                                }
+
+                                @foreach (var stat in stats)
+                                {
+                                    var p1Value = stat.P1;
+                                    var p2Value = stat.P2;
+                                    var advantage = stat.HigherIsBetter ?
+                                    (p1Value > p2Value ? player1.Name : p1Value < p2Value ? player2.Name : "Equal") :
+                                    (p1Value < p2Value ? player1.Name : p1Value > p2Value ? player2.Name : "Equal");
+                                    var difference = p1Value - p2Value;
+                                    var isPercentage = stat.Name.Contains("Accuracy") || stat.Name.Contains("Success");
+
+                                    <tr>
+                                        <td><strong>@stat.Name</strong></td>
+                                        <td class="text-center">
+                                            <span class="stat-value @(p1Value > p2Value && stat.HigherIsBetter || p1Value < p2Value && !stat.HigherIsBetter ? "fw-bold text-success" : "")">
+                                                @(isPercentage? p1Value.ToString("F1") + "%" : p1Value.ToString(stat.Name.Contains("/Game") ? "F2" : "F0"))
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="stat-value @(p2Value > p1Value && stat.HigherIsBetter || p2Value < p1Value && !stat.HigherIsBetter ? "fw-bold text-success" : "")">
+                                                @(isPercentage? p2Value.ToString("F1") + "%" : p2Value.ToString(stat.Name.Contains("/Game") ? "F2" : "F0"))
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            @if (advantage != "Equal")
+                                            {
+                                                <span class="badge @(advantage == player1.Name ? "bg-primary" : "bg-success")">
+                                                    @advantage
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Equal</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (difference != 0)
+                                            {
+                                                var diffText = difference > 0 ? "+" : "";
+                                                diffText += isPercentage ? difference.ToString("F1") + "%" : difference.ToString(stat.Name.Contains("/Game") ? "F2" : "F0");
+
+                                                <span class="@(difference > 0 && stat.HigherIsBetter || difference < 0 && !stat.HigherIsBetter ? "text-success" : "text-danger")">
+                                                    @diffText
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Comparison -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Goals & Assists Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="goalsAssistsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Efficiency Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="efficiencyChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Assessment -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Overall Assessment</h5>
+                </div>
+                <div class="card-body">
+                    @{
+                        var player1Wins = stats.Count(s => s.P1 > s.P2 && s.HigherIsBetter || s.P1 < s.P2 && !s.HigherIsBetter);
+                        var player2Wins = stats.Count(s => s.P2 > s.P1 && s.HigherIsBetter || s.P2 < s.P1 && !s.HigherIsBetter);
+                        var ties = stats.Count(s => s.P1 == s.P2);
+
+                        var totalPoints1 = p1Stats.GoalsScored * 3 + p1Stats.Assists * 2 + p1Stats.GamesPlayed;
+                        var totalPoints2 = p2Stats.GoalsScored * 3 + p2Stats.Assists * 2 + p2Stats.GamesPlayed;
+                    }
+
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-card @(player1Wins > player2Wins ? "bg-primary text-white" : "")">
+                                <div class="stat-number">@player1Wins</div>
+                                <div class="stat-label">Statistics Won</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card bg-secondary text-white">
+                                <div class="stat-number">@ties</div>
+                                <div class="stat-label">Ties</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card @(player2Wins > player1Wins ? "bg-success text-white" : "")">
+                                <div class="stat-number">@player2Wins</div>
+                                <div class="stat-label">Statistics Won</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card @(totalPoints1 > totalPoints2 ? "border-primary" : "")">
+                                <div class="card-body">
+                                    <h6>@player1.Name Summary</h6>
+                                    <p>Total Points: <strong>@totalPoints1</strong></p>
+                                    <p>
+                                        Strengths:
+                                        @{
+                                            var p1Strengths = stats.Where(s => s.P1 > s.P2 && s.HigherIsBetter)
+                                            .Select(s => s.Name)
+                                            .Take(3)
+                                            .ToList();
+                                        }
+                                        @if (p1Strengths.Any())
+                                        {
+                                            foreach (var strength in p1Strengths)
+                                            {
+                                                <span class="badge bg-success me-1">@strength</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No significant advantages</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card @(totalPoints2 > totalPoints1 ? "border-success" : "")">
+                                <div class="card-body">
+                                    <h6>@player2.Name Summary</h6>
+                                    <p>Total Points: <strong>@totalPoints2</strong></p>
+                                    <p>
+                                        Strengths:
+                                        @{
+                                            var p2Strengths = stats.Where(s => s.P2 > s.P1 && s.HigherIsBetter)
+                                            .Select(s => s.Name)
+                                            .Take(3)
+                                            .ToList();
+                                        }
+                                        @if (p2Strengths.Any())
+                                        {
+                                            foreach (var strength in p2Strengths)
+                                            {
+                                                <span class="badge bg-success me-1">@strength</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No significant advantages</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        @if (player1Wins > player2Wins)
+                        {
+                            <div class="alert alert-primary">
+                                <h5>
+                                    <i class="fas fa-trophy"></i>
+                                    @player1.Name has the statistical advantage!
+                                </h5>
+                                <p class="mb-0">Winning @player1Wins out of @stats.Length statistical categories.</p>
+                            </div>
+                        }
+                        else if (player2Wins > player1Wins)
+                        {
+                            <div class="alert alert-success">
+                                <h5>
+                                    <i class="fas fa-trophy"></i>
+                                    @player2.Name has the statistical advantage!
+                                </h5>
+                                <p class="mb-0">Winning @player2Wins out of @stats.Length statistical categories.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+                                <h5>
+                                    <i class="fas fa-balance-scale"></i>
+                                    Players are statistically even!
+                                </h5>
+                                <p class="mb-0">Both players won @player1Wins categories with @ties ties.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Goals & Assists Chart
+            const goalsAssistsCtx = document.getElementById('goalsAssistsChart').getContext('2d');
+            const goalsAssistsChart = new Chart(goalsAssistsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Goals', 'Assists'],
+                    datasets: [{
+                        label: '@player1.Name',
+                        data: [@p1Stats.GoalsScored, @p1Stats.Assists],
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: '@player2.Name',
+                        data: [@p2Stats.GoalsScored, @p2Stats.Assists],
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Count'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Efficiency Chart
+            const efficiencyCtx = document.getElementById('efficiencyChart').getContext('2d');
+            const efficiencyChart = new Chart(efficiencyCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Goals/Game', 'Assists/Game', 'Pass Accuracy', 'Tackle Success', 'Game Impact'],
+                    datasets: [{
+                        label: '@player1.Name',
+                        data: [
+                            @(p1Stats.GamesPlayed > 0 ? (decimal)p1Stats.GoalsScored / p1Stats.GamesPlayed * 10 : 0),
+                            @(p1Stats.GamesPlayed > 0 ? (decimal)p1Stats.Assists / p1Stats.GamesPlayed * 10 : 0),
+                            @(p1Stats.PassesCompleted + p1Stats.PassesFailed > 0 ? (decimal)p1Stats.PassesCompleted / (p1Stats.PassesCompleted + p1Stats.PassesFailed) * 100 : 0),
+                            @(p1Stats.TacklesCompleted + p1Stats.TacklesFailed > 0 ? (decimal)p1Stats.TacklesCompleted / (p1Stats.TacklesCompleted + p1Stats.TacklesFailed) * 100 : 0),
+                            75 // Placeholder for game impact score
+                        ],
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: '@player2.Name',
+                        data: [
+                            @(p2Stats.GamesPlayed > 0 ? (decimal)p2Stats.GoalsScored / p2Stats.GamesPlayed * 10 : 0),
+                            @(p2Stats.GamesPlayed > 0 ? (decimal)p2Stats.Assists / p2Stats.GamesPlayed * 10 : 0),
+                            @(p2Stats.PassesCompleted + p2Stats.PassesFailed > 0 ? (decimal)p2Stats.PassesCompleted / (p2Stats.PassesCompleted + p2Stats.PassesFailed) * 100 : 0),
+                            @(p2Stats.TacklesCompleted + p2Stats.TacklesFailed > 0 ? (decimal)p2Stats.TacklesCompleted / (p2Stats.TacklesCompleted + p2Stats.TacklesFailed) * 100 : 0),
+                            70 // Placeholder for game impact score
+                        ],
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+@functions {
+    private string GetInitials(string fullName)
+    {
+        if (string.IsNullOrEmpty(fullName))
+            return "??";
+
+        var names = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Substring(0, Math.Min(2, names[0].Length)).ToUpper();
+        else
+            return "??";
+    }
+}
+
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 1.5em;
+        font-weight: bold;
+        color: white;
+    }
+
+    .avatar-initials {
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .stat-card {
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+        .stat-card .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+    .stat-value {
+        font-size: 1.1em;
+    }
+
+    .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .table-bordered {
+        border: 2px solid #dee2e6;
+    }
+
+        .table-bordered th,
+        .table-bordered td {
+            border: 1px solid #dee2e6;
+        }
+</style>

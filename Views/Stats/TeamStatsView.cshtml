@@ -1,0 +1,198 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "League Team Statistics";
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>MP</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>GF</th>
+                <th>GA</th>
+                <th>GD</th>
+                <th>Pts</th>
+                <th>Form</th>
+                <th>Win %</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int position = 1;
+            }
+            @foreach (var team in Model)
+            {
+                <tr class="@(position <= 4 ? "table-success" : position >= Model.Count - 2 ? "table-danger" : "")">
+                    <td>
+                        <strong>@position</strong>
+                        @if (position <= 3)
+                        {
+                            <span class="badge bg-warning">@position</span>
+                        }
+                    </td>
+                    <td>
+                        <strong>@team.TeamName</strong>
+                    </td>
+                    <td>@team.MatchesPlayed</td>
+                    <td>
+                        <span class="badge bg-success">@team.Wins</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">@team.Draws</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-danger">@team.Losses</span>
+                    </td>
+                    <td>
+                        <strong>@team.GoalsFor</strong>
+                    </td>
+                    <td>@team.GoalsAgainst</td>
+                    <td>
+                        <span class="badge @(team.GoalDifference > 0 ? "bg-success" : team.GoalDifference < 0 ? "bg-danger" : "bg-secondary")">
+                            @(team.GoalDifference > 0 ? "+" : "")@team.GoalDifference
+                        </span>
+                    </td>
+                    <td>
+                        <strong>@team.Points</strong>
+                    </td>
+                    <td>
+                        @{
+                            // Generate form indicator (last 5 matches)
+                            var formIndicators = new List<string>();
+                            var winRate = team.WinRate;
+                            for (int i = 0; i < 5; i++)
+                            {
+                                if (i < winRate / 20) // Simple visualization
+                                {
+                                    formIndicators.Add("<span class='form-win'>W</span>");
+                                }
+                                else if (i < (winRate + 33) / 20)
+                                {
+                                    formIndicators.Add("<span class='form-draw'>D</span>");
+                                }
+                                else
+                                {
+                                    formIndicators.Add("<span class='form-loss'>L</span>");
+                                }
+                            }
+                        }
+                        @Html.Raw(string.Join("", formIndicators))
+                    </td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-success" style="width: @team.WinRate%">
+                                @team.WinRate.ToString("F1")%
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                position++;
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- League Summary -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">League Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Top Scorer</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle-sm bg-warning me-3">
+                                <span>TBS</span>
+                            </div>
+                            <div>
+                                <strong>To Be Determined</strong><br />
+                                <small class="text-muted">0 goals</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Best Defense</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle-sm bg-primary me-3">
+                                <span>BDF</span>
+                            </div>
+                            <div>
+                                <strong>@(Model.FirstOrDefault()?.TeamName ?? "N/A")</strong><br />
+                                <small class="text-muted">@(Model.FirstOrDefault()?.GoalsAgainst ?? 0) goals conceded</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Most Wins</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle-sm bg-success me-3">
+                                <span>MWN</span>
+                            </div>
+                            <div>
+                                <strong>@(Model.FirstOrDefault()?.TeamName ?? "N/A")</strong><br />
+                                <small class="text-muted">@(Model.FirstOrDefault()?.Wins ?? 0) wins</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-win, .form-draw, .form-loss {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.8em;
+        margin-right: 2px;
+    }
+
+    .form-win {
+        background: #28a745;
+        color: white;
+    }
+
+    .form-draw {
+        background: #6c757d;
+        color: white;
+    }
+
+    .form-loss {
+        background: #dc3545;
+        color: white;
+    }
+
+    .avatar-circle-sm {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+    }
+
+    .progress {
+        background: #e9ecef;
+    }
+
+    .progress-bar {
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+</style>

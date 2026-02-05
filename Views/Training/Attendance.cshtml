@@ -1,0 +1,160 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model TrainingAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Training Attendance";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Training Attendance</h1>
+        <a asp-action="Details" asp-route-id="@Model.SessionId" class="btn btn-secondary">Back to Session</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>@Model.TeamName - @Model.SessionType</h5>
+            <p class="mb-0">@Model.SessionDate.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="card-body">
+            <form id="attendanceForm" asp-action="SaveAttendance" method="post">
+                <input type="hidden" name="sessionId" value="@Model.SessionId" />
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Jersey #</th>
+                                <th>Present</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Players.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        @Model.Players[i].Name
+                                        <input type="hidden" name="attendanceData[@i].PlayerId" value="@Model.Players[i].PlayerId" />
+                                    </td>
+                                    <td>@Model.Players[i].JerseyNumber</td>
+                                    <td>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input"
+                                                   id="present_@i"
+                                                   name="attendanceData[@i].Present"
+                                                   value="true"
+                                                   @(Model.Players[i].Present ? "checked" : "") />
+                                            <label class="custom-control-label" for="present_@i"></label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm"
+                                               name="attendanceData[@i].Notes"
+                                               value="@Model.Players[i].Notes" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save mr-2"></i>Save Attendance
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-sm btn-success mb-2" onclick="markAllPresent()">
+                        <i class="fas fa-check-circle mr-1"></i>Mark All Present
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger mb-2" onclick="markAllAbsent()">
+                        <i class="fas fa-times-circle mr-1"></i>Mark All Absent
+                    </button>
+                    <button type="button" class="btn btn-sm btn-info" onclick="resetAttendance()">
+                        <i class="fas fa-redo mr-1"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h6>Attendance Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 id="presentCount">0</h3>
+                                <p class="text-muted">Present</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 id="absentCount">0</h3>
+                                <p class="text-muted">Absent</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h3 id="totalCount">@Model.Players.Count</h3>
+                                <p class="text-muted">Total Players</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateAttendanceSummary() {
+            const presentCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const totalCount = @Model.Players.Count;
+            const absentCount = totalCount - presentCount;
+
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+        }
+
+        function markAllPresent() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateAttendanceSummary();
+        }
+
+        function markAllAbsent() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateAttendanceSummary();
+        }
+
+        function resetAttendance() {
+            markAllAbsent();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAttendanceSummary();
+
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', updateAttendanceSummary);
+            });
+        });
+    </script>
+}

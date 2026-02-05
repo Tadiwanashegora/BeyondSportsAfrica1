@@ -1,0 +1,475 @@
+﻿@{
+    ViewData["Title"] = "Enter Player Statistics";
+    var matchId = ViewBag.MatchId;
+    var matchType = ViewBag.MatchType as string;
+    var homeTeam = ViewBag.HomeTeam;
+    var awayTeam = ViewBag.AwayTeam;
+    var homePlayers = ViewBag.HomePlayers;
+    var awayPlayers = ViewBag.AwayPlayers;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Enter Player Statistics</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4>
+                        @homeTeam.TeamName vs @awayTeam.TeamName
+                    </h4>
+                    <p class="text-muted mb-0">Match ID: @matchId | Type: @matchType</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="statsForm">
+        <input type="hidden" id="matchId" value="@matchId" />
+        <input type="hidden" id="matchType" value="@matchType" />
+
+        <!-- Home Team Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">@homeTeam.TeamName - Player Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="homeTeamStats">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Position</th>
+                                        <th>Minutes</th>
+                                        <th>Goals</th>
+                                        <th>Assists</th>
+                                        <th>Shots</th>
+                                        <th>Passes</th>
+                                        <th>Tackles</th>
+                                        <th>Cards</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var player in homePlayers)
+                                    {
+                                        <tr data-player-id="@player.Id" data-team-id="@homeTeam.Id">
+                                            <td>
+                                                <strong>@player.Name</strong>
+                                                @if (player.JerseyNumber.HasValue)
+                                                {
+                                                    <small class="text-muted">#@player.JerseyNumber</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@player.Position</span>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm minutes-played"
+                                                       min="0" max="120" value="0" style="width: 70px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm goals"
+                                                       min="0" max="10" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm assists"
+                                                       min="0" max="10" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm shots"
+                                                       min="0" max="50" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm passes-completed"
+                                                           min="0" max="100" value="0" style="width: 60px;" placeholder="Comp" />
+                                                    <span>/</span>
+                                                    <input type="number" class="form-control form-control-sm passes-attempted"
+                                                           min="0" max="100" value="0" style="width: 60px;" placeholder="Att" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm tackles-won"
+                                                           min="0" max="20" value="0" style="width: 60px;" placeholder="Won" />
+                                                    <span>/</span>
+                                                    <input type="number" class="form-control form-control-sm tackles-attempted"
+                                                           min="0" max="20" value="0" style="width: 60px;" placeholder="Att" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm yellow-cards"
+                                                           min="0" max="2" value="0" style="width: 50px;" placeholder="Y" />
+                                                    <input type="number" class="form-control form-control-sm red-cards"
+                                                           min="0" max="1" value="0" style="width: 50px;" placeholder="R" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm rating"
+                                                       min="0" max="10" step="0.5" value="6.0" style="width: 70px;" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Away Team Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">@awayTeam.TeamName - Player Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="awayTeamStats">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Position</th>
+                                        <th>Minutes</th>
+                                        <th>Goals</th>
+                                        <th>Assists</th>
+                                        <th>Shots</th>
+                                        <th>Passes</th>
+                                        <th>Tackles</th>
+                                        <th>Cards</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var player in awayPlayers)
+                                    {
+                                        <tr data-player-id="@player.Id" data-team-id="@awayTeam.Id">
+                                            <td>
+                                                <strong>@player.Name</strong>
+                                                @if (player.JerseyNumber.HasValue)
+                                                {
+                                                    <small class="text-muted">#@player.JerseyNumber</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@player.Position</span>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm minutes-played"
+                                                       min="0" max="120" value="0" style="width: 70px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm goals"
+                                                       min="0" max="10" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm assists"
+                                                       min="0" max="10" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm shots"
+                                                       min="0" max="50" value="0" style="width: 60px;" />
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm passes-completed"
+                                                           min="0" max="100" value="0" style="width: 60px;" placeholder="Comp" />
+                                                    <span>/</span>
+                                                    <input type="number" class="form-control form-control-sm passes-attempted"
+                                                           min="0" max="100" value="0" style="width: 60px;" placeholder="Att" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm tackles-won"
+                                                           min="0" max="20" value="0" style="width: 60px;" placeholder="Won" />
+                                                    <span>/</span>
+                                                    <input type="number" class="form-control form-control-sm tackles-attempted"
+                                                           min="0" max="20" value="0" style="width: 60px;" placeholder="Att" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <input type="number" class="form-control form-control-sm yellow-cards"
+                                                           min="0" max="2" value="0" style="width: 50px;" placeholder="Y" />
+                                                    <input type="number" class="form-control form-control-sm red-cards"
+                                                           min="0" max="1" value="0" style="width: 50px;" placeholder="R" />
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm rating"
+                                                       min="0" max="10" step="0.5" value="6.0" style="width: 70px;" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary and Actions -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0">Summary & Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5>@homeTeam.TeamName Summary</h5>
+                                        <div id="homeTeamSummary">
+                                            <p class="mb-1">Total Goals: <span id="homeTotalGoals">0</span></p>
+                                            <p class="mb-1">Total Assists: <span id="homeTotalAssists">0</span></p>
+                                            <p class="mb-0">Players: <span id="homePlayerCount">@homePlayers.Count</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5>@awayTeam.TeamName Summary</h5>
+                                        <div id="awayTeamSummary">
+                                            <p class="mb-1">Total Goals: <span id="awayTotalGoals">0</span></p>
+                                            <p class="mb-1">Total Assists: <span id="awayTotalAssists">0</span></p>
+                                            <p class="mb-0">Players: <span id="awayPlayerCount">@awayPlayers.Count</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5>Actions</h5>
+                                        <div class="btn-group-vertical w-100" role="group">
+                                            <button type="button" id="btnSaveStats" class="btn btn-success mb-2">
+                                                <i class="fas fa-save"></i> Save Statistics
+                                            </button>
+                                            <button type="button" id="btnResetForm" class="btn btn-warning mb-2">
+                                                <i class="fas fa-redo"></i> Reset Form
+                                            </button>
+                                            <a asp-action="Details" asp-route-id="@matchId" asp-route-type="@matchType"
+                                               class="btn btn-secondary">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div id="saveMessage" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="saveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">System Message</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastMessage">
+            <!-- Message will be inserted here -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const btnSaveStats = document.getElementById('btnSaveStats');
+            const btnResetForm = document.getElementById('btnResetForm');
+            const saveToast = new bootstrap.Toast(document.getElementById('saveToast'));
+
+            // Update summary when inputs change
+            function updateSummary() {
+                let homeGoals = 0, homeAssists = 0;
+                let awayGoals = 0, awayAssists = 0;
+
+                // Calculate home team totals
+                document.querySelectorAll('#homeTeamStats tbody tr').forEach(row => {
+                    homeGoals += parseInt(row.querySelector('.goals').value) || 0;
+                    homeAssists += parseInt(row.querySelector('.assists').value) || 0;
+                });
+
+                // Calculate away team totals
+                document.querySelectorAll('#awayTeamStats tbody tr').forEach(row => {
+                    awayGoals += parseInt(row.querySelector('.goals').value) || 0;
+                    awayAssists += parseInt(row.querySelector('.assists').value) || 0;
+                });
+
+                // Update display
+                document.getElementById('homeTotalGoals').textContent = homeGoals;
+                document.getElementById('homeTotalAssists').textContent = homeAssists;
+                document.getElementById('awayTotalGoals').textContent = awayGoals;
+                document.getElementById('awayTotalAssists').textContent = awayAssists;
+            }
+
+            // Listen for input changes
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('input', updateSummary);
+            });
+
+            // Initial summary update
+            updateSummary();
+
+            // Reset form
+            btnResetForm.addEventListener('click', function () {
+                if (confirm('Are you sure you want to reset all statistics? This will clear all entered data.')) {
+                    document.querySelectorAll('input[type="number"]').forEach(input => {
+                        if (input.classList.contains('rating')) {
+                            input.value = '6.0';
+                        } else {
+                            input.value = '0';
+                        }
+                    });
+                    updateSummary();
+                    showMessage('Form has been reset.', 'info');
+                }
+            });
+
+            // Save statistics
+            btnSaveStats.addEventListener('click', function () {
+                const stats = [];
+                const matchId = document.getElementById('matchId').value;
+                const matchType = document.getElementById('matchType').value;
+
+                // Collect data from both tables
+                document.querySelectorAll('#homeTeamStats tbody tr, #awayTeamStats tbody tr').forEach(row => {
+                    const playerId = row.dataset.playerId;
+                    const teamId = row.dataset.teamId;
+
+                    const stat = {
+                        playerId: parseInt(playerId),
+                        teamId: parseInt(teamId),
+                        minutesPlayed: parseInt(row.querySelector('.minutes-played').value) || 0,
+                        goals: parseInt(row.querySelector('.goals').value) || 0,
+                        assists: parseInt(row.querySelector('.assists').value) || 0,
+                        shots: parseInt(row.querySelector('.shots').value) || 0,
+                        passesCompleted: parseInt(row.querySelector('.passes-completed').value) || 0,
+                        passesAttempted: parseInt(row.querySelector('.passes-attempted').value) || 0,
+                        tacklesWon: parseInt(row.querySelector('.tackles-won').value) || 0,
+                        tacklesAttempted: parseInt(row.querySelector('.tackles-attempted').value) || 0,
+                        yellowCards: parseInt(row.querySelector('.yellow-cards').value) || 0,
+                        redCards: parseInt(row.querySelector('.red-cards').value) || 0,
+                        rating: parseFloat(row.querySelector('.rating').value) || 6.0
+                    };
+
+                    // Add match reference based on type
+                    if (matchType === 'League') {
+                        stat.leagueMatchId = parseInt(matchId);
+                    } else if (matchType === 'Tournament') {
+                        stat.tournamentMatchId = parseInt(matchId);
+                    }
+
+                    stats.push(stat);
+                });
+
+                // Validate data
+                let isValid = true;
+                stats.forEach(stat => {
+                    if (stat.passesAttempted > 0 && stat.passesCompleted > stat.passesAttempted) {
+                        isValid = false;
+                        showMessage(`Passes completed cannot be greater than passes attempted for player.`, 'error');
+                    }
+                    if (stat.tacklesAttempted > 0 && stat.tacklesWon > stat.tacklesAttempted) {
+                        isValid = false;
+                        showMessage(`Tackles won cannot be greater than tackles attempted for player.`, 'error');
+                    }
+                    if (stat.minutesPlayed > 120) {
+                        isValid = false;
+                        showMessage(`Minutes played cannot exceed 120 for player.`, 'error');
+                    }
+                });
+
+                if (!isValid) {
+                    return;
+                }
+
+                // Show loading state
+                btnSaveStats.disabled = true;
+                btnSaveStats.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+                // Send data to server
+                fetch('@Url.Action("SaveStats", "Matches")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(stats)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        // Redirect after successful save
+                        setTimeout(() => {
+                            window.location.href = '@Url.Action("Details", "Matches", new { id = matchId, type = matchType })';
+                        }, 2000);
+                    } else {
+                        showMessage(data.message, 'error');
+                        btnSaveStats.disabled = false;
+                        btnSaveStats.innerHTML = '<i class="fas fa-save"></i> Save Statistics';
+                    }
+                })
+                .catch(error => {
+                    showMessage('Error saving statistics: ' + error.message, 'error');
+                    btnSaveStats.disabled = false;
+                    btnSaveStats.innerHTML = '<i class="fas fa-save"></i> Save Statistics';
+                });
+            });
+
+            // Helper function to show messages
+            function showMessage(message, type) {
+                const toastMessage = document.getElementById('toastMessage');
+                toastMessage.textContent = message;
+
+                // Set toast color based on type
+                const toastHeader = saveToast._element.querySelector('.toast-header');
+                const toastBody = saveToast._element.querySelector('.toast-body');
+
+                if (type === 'success') {
+                    toastHeader.className = 'toast-header bg-success text-white';
+                    toastBody.className = 'toast-body bg-success-subtle';
+                } else if (type === 'error') {
+                    toastHeader.className = 'toast-header bg-danger text-white';
+                    toastBody.className = 'toast-body bg-danger-subtle';
+                } else if (type === 'info') {
+                    toastHeader.className = 'toast-header bg-info text-white';
+                    toastBody.className = 'toast-body bg-info-subtle';
+                }
+
+                saveToast.show();
+            }
+
+            // Auto-calculate shots on target as 40% of total shots (can be overridden manually if needed)
+            document.querySelectorAll('.shots').forEach(input => {
+                input.addEventListener('input', function() {
+                    const row = this.closest('tr');
+                    const shots = parseInt(this.value) || 0;
+                    // You could add automatic calculation here if needed
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,214 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model List<TrainingReportViewModel>
+
+@{
+    ViewData["Title"] = "Training Reports";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Training Reports</h1>
+        <a asp-action="Calendar" class="btn btn-secondary">Back to Calendar</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <form method="get" class="form-inline">
+                <div class="form-group mr-3">
+                    <label class="mr-2">Team:</label>
+                    <select name="teamId" class="form-control" onchange="this.form.submit()">
+                        @if (ViewBag.Teams != null)
+                        {
+                            @foreach (var team in ViewBag.Teams as List<SelectListItem>)
+                            {
+                                <option value="@team.Value" selected="@(team.Value == ViewBag.TeamId?.ToString())">@team.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group mr-3">
+                    <label class="mr-2">From:</label>
+                    <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" onchange="this.form.submit()" />
+                </div>
+                <div class="form-group mr-3">
+                    <label class="mr-2">To:</label>
+                    <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" onchange="this.form.submit()" />
+                </div>
+                <a asp-action="Reports" class="btn btn-secondary">Clear Filters</a>
+            </form>
+        </div>
+
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Team</th>
+                                <th>Session Type</th>
+                                <th>Total Players</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Attendance Rate</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var report in Model)
+                            {
+                                var presentCount = report.PresentPlayers;
+                                var absentCount = report.AbsentPlayers;
+                                var attendanceRate = Math.Round(report.AttendanceRate, 0);
+
+                                <tr>
+                                    <td>@report.SessionDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@report.TeamName</td>
+                                    <td>@report.SessionType</td>
+                                    <td>@report.TotalPlayers</td>
+                                    <td>@presentCount</td>
+                                    <td>@absentCount</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar @(attendanceRate >= 80m ? "bg-success" : attendanceRate >= 60m ? "bg-warning" : "bg-danger")"
+                                                 role="progressbar"
+                                                 style="width: @(attendanceRate)%"
+                                                 aria-valuenow="@attendanceRate"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                                @attendanceRate%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@report.SessionId" class="btn btn-sm btn-info">Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Summary Statistics</h6>
+                            </div>
+                            <div class="card-body">
+                                @{
+                                    var totalSessions = Model.Count;
+                                    var totalPlayers = Model.Sum(r => r.TotalPlayers);
+                                    var totalPresent = Model.Sum(r => r.PresentPlayers);
+                                    var averageAttendance = totalPlayers > 0 ? Math.Round((decimal)totalPresent * 100m / totalPlayers, 0) : 0m;
+                                }
+                                <dl class="row">
+                                    <dt class="col-sm-6">Total Sessions:</dt>
+                                    <dd class="col-sm-6">@totalSessions</dd>
+
+                                    <dt class="col-sm-6">Total Players:</dt>
+                                    <dd class="col-sm-6">@totalPlayers</dd>
+
+                                    <dt class="col-sm-6">Total Present:</dt>
+                                    <dd class="col-sm-6">@totalPresent</dd>
+
+                                    <dt class="col-sm-6">Average Attendance:</dt>
+                                    <dd class="col-sm-6">
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar @(averageAttendance >= 80m ? "bg-success" : averageAttendance >= 60m ? "bg-warning" : "bg-danger")"
+                                                 role="progressbar"
+                                                 style="width: @(averageAttendance)%"
+                                                 aria-valuenow="@averageAttendance"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                                @averageAttendance%
+                                            </div>
+                                        </div>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Attendance Trend</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="attendanceChart" height="100"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    No training sessions found for the selected criteria.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            @if (Model.Any())
+            {
+                    <text>
+                    var ctx = document.getElementById('attendanceChart').getContext('2d');
+                    var dates = [];
+                    var attendanceRates = [];
+                    </text>
+
+                    @foreach (var report in Model.OrderBy(r => r.SessionDate))
+                    {
+                            <text>
+                            dates.push('@report.SessionDate.ToString("dd/MM")');
+                            attendanceRates.push(@Math.Round(report.AttendanceRate, 2));
+                            </text>
+                    }
+
+                    <text>
+                    var chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dates,
+                            datasets: [{
+                                label: 'Attendance Rate (%)',
+                                data: attendanceRates,
+                                borderColor: '#3498db',
+                                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                                borderWidth: 2,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    title: {
+                                        display: true,
+                                        text: 'Attendance Rate (%)'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Date'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}

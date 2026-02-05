@@ -1,0 +1,740 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tag Video - Beyond Sports Namibia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --primary-dark: #6c3483;
+            --secondary: #2d9cdb;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .hero-section {
+            padding: 3rem 0;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+            .action-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+                border-color: var(--primary);
+            }
+
+        .action-card-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(142, 68, 173, 0.3);
+        }
+
+        .action-card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .action-card-description {
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .recent-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .recent-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .analysis-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+            .analysis-item:hover {
+                transform: translateX(10px);
+                border-color: var(--primary);
+                box-shadow: 0 5px 15px rgba(142, 68, 173, 0.2);
+            }
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .analysis-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .analysis-date {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .analysis-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+            .meta-item i {
+                color: var(--primary);
+            }
+
+        .btn-action {
+            padding: 0.6rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+            .btn-continue:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(142, 68, 173, 0.4);
+                color: white;
+            }
+
+        .btn-view {
+            background: linear-gradient(135deg, var(--secondary) 0%, #2980b9 100%);
+            color: white;
+        }
+
+            .btn-view:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(45, 156, 219, 0.4);
+                color: white;
+            }
+
+        .btn-delete {
+            background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);
+            color: white;
+        }
+
+            .btn-delete:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+                color: white;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #95a5a6;
+        }
+
+            .empty-state i {
+                font-size: 5rem;
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+        .badge-new {
+            background: linear-gradient(135deg, var(--success) 0%, #229954 100%);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 4px;
+            color: var(--primary);
+        }
+
+        @@media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .action-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Hero Section -->
+        <div class="hero-section text-center">
+            <h1 class="hero-title">
+                <i class="bi bi-camera-video-fill"></i> Tag Video
+            </h1>
+            <p class="hero-subtitle">
+                Create tagging windows or continue analyzing your existing videos
+            </p>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="action-card" onclick="createNewTaggingWindow()">
+                    <div class="action-card-icon">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </div>
+                    <h3 class="action-card-title text-center">Create New Tagging Window</h3>
+                    <p class="action-card-description text-center">
+                        Set up a new button configuration and tagging template for video analysis.
+                        Choose from sport templates or create custom layouts.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="action-card" onclick="uploadNewVideo()">
+                    <div class="action-card-icon">
+                        <i class="bi bi-cloud-upload-fill"></i>
+                    </div>
+                    <h3 class="action-card-title text-center">Upload & Tag New Video</h3>
+                    <p class="action-card-description text-center">
+                        Upload a video file and start tagging immediately with your existing
+                        templates or create one on the fly.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="action-card" onclick="tagLiveVideo()">
+                    <div class="action-card-icon" style="background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                    <h3 class="action-card-title text-center">Tag Live Video</h3>
+                    <p class="action-card-description text-center">
+                        Tag live streams in real-time as events happen. Connect to RTSP streams
+                        or webcams for instant analysis.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Analysis Section -->
+        <div class="recent-section">
+            <div class="recent-header">
+                <h2 class="recent-title">
+                    <i class="bi bi-clock-history"></i> Recent Analysis
+                </h2>
+                <button class="btn btn-action btn-continue" onclick="viewAllAnalysis()">
+                    <i class="bi bi-grid-3x3"></i> View All
+                </button>
+            </div>
+
+            <div id="recentAnalysisList">
+                <div class="loading-spinner">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Selection Modal -->
+    <div class="modal fade" id="templateModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-grid-3x3"></i> Select Sport Template
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3" id="templatesGrid">
+                        <!-- Templates loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Video Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-cloud-upload"></i> Upload Video
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Video File</label>
+                        <input type="file" id="videoFileInput" accept="video/*" class="form-control" style="border-radius: 10px;">
+                        <div class="form-text">Supported formats: MP4, AVI, MOV, MKV</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Video Name (optional)</label>
+                        <input type="text" id="videoName" class="form-control" placeholder="e.g., Team Practice Session" style="border-radius: 10px;">
+                    </div>
+                </div>
+                <div class="modal-footer" style="background: #f8f9fa; border: none;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 10px;">Cancel</button>
+                    <button type="button" class="btn btn-action btn-continue" onclick="processVideoUpload()">
+                        <i class="bi bi-upload"></i> Upload & Start Tagging
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Stream Modal -->
+    <div class="modal fade" id="liveStreamModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%); color: white; border: none;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-broadcast"></i> Tag Live Stream
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Select Stream Source</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="streamSource" id="rtspSource" value="rtsp" checked>
+                            <label class="btn btn-outline-danger" for="rtspSource">
+                                <i class="bi bi-camera-video"></i> RTSP Stream
+                            </label>
+
+                            <input type="radio" class="btn-check" name="streamSource" id="webcamSource" value="webcam">
+                            <label class="btn btn-outline-danger" for="webcamSource">
+                                <i class="bi bi-webcam"></i> Webcam
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="rtspSection">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">RTSP Stream URL</label>
+                            <input type="text" id="rtspUrl" class="form-control" placeholder="rtsp://example.com:554/stream" style="border-radius: 10px;">
+                            <div class="form-text">Enter your RTSP stream URL</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Stream Name</label>
+                            <input type="text" id="streamName" class="form-control" placeholder="e.g., Field Camera 1" style="border-radius: 10px;">
+                        </div>
+                    </div>
+
+                    <div id="webcamSection" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Webcam Mode:</strong> Your browser will request camera access.
+                            Make sure to allow camera permissions for live tagging.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Session Name</label>
+                            <input type="text" id="webcamSessionName" class="form-control" placeholder="e.g., Practice Session" style="border-radius: 10px;">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Note:</strong> Make sure you have a tagging template selected before starting the live stream.
+                    </div>
+                </div>
+                <div class="modal-footer" style="background: #f8f9fa; border: none;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 10px;">Cancel</button>
+                    <button type="button" class="btn btn-action" style="background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%); color: white;" onclick="startLiveStream()">
+                        <i class="bi bi-play-circle"></i> Start Live Tagging
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let templateModal, uploadModal, liveStreamModal;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            templateModal = new bootstrap.Modal(document.getElementById('templateModal'));
+            uploadModal = new bootstrap.Modal(document.getElementById('uploadModal'));
+            liveStreamModal = new bootstrap.Modal(document.getElementById('liveStreamModal'));
+
+            loadRecentAnalysis();
+            loadTemplates();
+
+            // Setup stream source toggle
+            document.querySelectorAll('input[name="streamSource"]').forEach(radio => {
+                radio.addEventListener('change', toggleStreamSource);
+            });
+        });
+
+        function toggleStreamSource(e) {
+            const rtspSection = document.getElementById('rtspSection');
+            const webcamSection = document.getElementById('webcamSection');
+
+            if (e.target.value === 'rtsp') {
+                rtspSection.style.display = 'block';
+                webcamSection.style.display = 'none';
+            } else {
+                rtspSection.style.display = 'none';
+                webcamSection.style.display = 'block';
+            }
+        }
+
+        function createNewTaggingWindow() {
+            templateModal.show();
+        }
+
+        function uploadNewVideo() {
+            uploadModal.show();
+        }
+
+        function tagLiveVideo() {
+            liveStreamModal.show();
+        }
+
+        function viewAllAnalysis() {
+            // Navigate to full analysis list page
+            window.location.href = '/Analysis/Index';
+        }
+
+        async function startLiveStream() {
+            const streamSource = document.querySelector('input[name="streamSource"]:checked').value;
+
+            if (streamSource === 'rtsp') {
+                const rtspUrl = document.getElementById('rtspUrl').value.trim();
+                const streamName = document.getElementById('streamName').value.trim();
+
+                if (!rtspUrl) {
+                    alert('Please enter an RTSP stream URL');
+                    return;
+                }
+
+                // Store stream info
+                sessionStorage.setItem('liveStreamInfo', JSON.stringify({
+                    type: 'rtsp',
+                    url: rtspUrl,
+                    name: streamName || 'RTSP Stream'
+                }));
+            } else {
+                const sessionName = document.getElementById('webcamSessionName').value.trim();
+
+                // Store webcam info
+                sessionStorage.setItem('liveStreamInfo', JSON.stringify({
+                    type: 'webcam',
+                    name: sessionName || 'Webcam Session'
+                }));
+            }
+
+            liveStreamModal.hide();
+
+            // Navigate to Live Analysis page
+            window.location.href = '/Analysis/Live';
+        }
+
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/ButtonConfiguration/templates');
+                const data = await response.json();
+
+                if (data.success && data.templates) {
+                    const grid = document.getElementById('templatesGrid');
+                    grid.innerHTML = data.templates.map(template => `
+                        <div class="col-md-4">
+                            <div class="action-card" style="padding: 1.5rem;" onclick="selectTemplate('${template.id}')">
+                                <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">
+                                    ${template.icon || '🏒'}
+                                </div>
+                                <h6 class="text-center fw-bold">${template.name}</h6>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading templates:', error);
+                document.getElementById('templatesGrid').innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Unable to load templates.
+                            <a href="#" onclick="loadTemplates(); return false;">Try again</a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function selectTemplate(templateId) {
+            try {
+                const response = await fetch(`/api/ButtonConfiguration/template/${templateId}`);
+                const data = await response.json();
+
+                if (data.success && data.config) {
+                    sessionStorage.setItem('selectedTemplate', JSON.stringify(data.config));
+                    templateModal.hide();
+                    // Navigate to tagging interface
+                    window.location.href = '/Analysis/TaggingWindow';
+                }
+            } catch (error) {
+                console.error('Error selecting template:', error);
+                alert('Failed to load template. Please try again.');
+            }
+        }
+
+        function processVideoUpload() {
+            const fileInput = document.getElementById('videoFileInput');
+            const videoName = document.getElementById('videoName').value;
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('Please select a video file');
+                return;
+            }
+
+            // Store video file reference
+            sessionStorage.setItem('pendingVideoUpload', JSON.stringify({
+                fileName: fileInput.files[0].name,
+                videoName: videoName || fileInput.files[0].name
+            }));
+
+            uploadModal.hide();
+
+            // Navigate to tagging window with upload prompt
+            window.location.href = '/Analysis/TaggingWindow?upload=true';
+        }
+
+        async function loadRecentAnalysis() {
+            try {
+                const response = await fetch('/api/ButtonConfiguration/list/default');
+                const data = await response.json();
+
+                const container = document.getElementById('recentAnalysisList');
+
+                if (data.success && data.configurations && data.configurations.length > 0) {
+                    // Take only recent 5 items
+                    const recentItems = data.configurations.slice(0, 5);
+
+                    container.innerHTML = recentItems.map(config => `
+                        <div class="analysis-item">
+                            <div class="analysis-header">
+                                <div class="analysis-name">
+                                    <i class="bi bi-play-circle-fill"></i>
+                                    ${config.name}
+                                    ${isRecent(config.createdAt) ? '<span class="badge-new">NEW</span>' : ''}
+                                </div>
+                                <div class="analysis-date">
+                                    <i class="bi bi-calendar3"></i>
+                                    ${formatDate(config.createdAt)}
+                                </div>
+                            </div>
+
+                            <div class="analysis-meta">
+                                <div class="meta-item">
+                                    <i class="bi bi-camera-video"></i>
+                                    <span>${config.data?.buttons?.length || 0} buttons</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="bi bi-grid-3x3"></i>
+                                    <span>${config.data?.categories?.length || 0} categories</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="bi bi-tag"></i>
+                                    <span>${config.data?.descriptors?.length || 0} descriptors</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-action btn-continue flex-grow-1" onclick="continueAnalysis('${config.id}')">
+                                    <i class="bi bi-play-fill"></i> Continue Tagging
+                                </button>
+                                <button class="btn btn-action btn-view" onclick="viewAnalysis('${config.id}')">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                                <button class="btn btn-action btn-delete" onclick="deleteAnalysis('${config.id}')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <h4>No Recent Analysis Found</h4>
+                            <p>Create your first tagging window to get started!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading recent analysis:', error);
+                document.getElementById('recentAnalysisList').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Error loading analysis.
+                        <a href="#" onclick="loadRecentAnalysis(); return false;">Try again</a>
+                    </div>
+                `;
+            }
+        }
+
+        function continueAnalysis(configId) {
+            sessionStorage.setItem('configId', configId);
+            window.location.href = '/Analysis/TaggingWindow';
+        }
+
+        function viewAnalysis(configId) {
+            window.location.href = `/Analysis/ViewAnalysis/${configId}`;
+        }
+
+        async function deleteAnalysis(configId) {
+            if (!confirm('Are you sure you want to delete this analysis configuration?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/ButtonConfiguration/${configId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadRecentAnalysis();
+                    showNotification('Analysis deleted successfully', 'success');
+                } else {
+                    showNotification('Failed to delete analysis', 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting analysis:', error);
+                showNotification('Error deleting analysis', 'danger');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function isRecent(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const hours = diff / (1000 * 60 * 60);
+            return hours < 24;
+        }
+
+        function showNotification(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} position-fixed top-0 end-0 m-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.minWidth = '300px';
+            alertDiv.innerHTML = `
+                <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i>
+                ${message}
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

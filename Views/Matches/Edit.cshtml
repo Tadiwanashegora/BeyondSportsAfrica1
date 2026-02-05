@@ -1,0 +1,234 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model MatchCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit Match";
+    var matchId = ViewBag.MatchId;
+    var matchType = ViewBag.MatchType as string;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Edit Match</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" name="id" value="@matchId" />
+                <input type="hidden" name="type" value="@matchType" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Match Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <strong>Match Type:</strong>
+                                <span class="badge @(matchType == "League" ? "bg-primary" : "bg-info") ms-2">
+                                    @matchType Match
+                                </span>
+                            </div>
+                        </div>
+
+                        @if (matchType == "League")
+                        {
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="LeagueId" class="control-label">League</label>
+                                        <select asp-for="LeagueId" class="form-control">
+                                            <option value="">Select League</option>
+                                            @foreach (var league in ViewBag.Leagues as List<SelectListItem>)
+                                            {
+                                                <option value="@league.Value" selected="@(league.Value == Model.LeagueId?.ToString())">
+                                                    @league.Text
+                                                </option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="LeagueId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="MatchWeek" class="control-label">Match Week</label>
+                                        <input asp-for="MatchWeek" class="form-control" type="number" min="1" />
+                                        <span asp-validation-for="MatchWeek" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (matchType == "Tournament")
+                        {
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="TournamentId" class="control-label">Tournament</label>
+                                        <select asp-for="TournamentId" class="form-control">
+                                            <option value="">Select Tournament</option>
+                                            @foreach (var tournament in ViewBag.Tournaments as List<SelectListItem>)
+                                            {
+                                                <option value="@tournament.Value" selected="@(tournament.Value == Model.TournamentId?.ToString())">
+                                                    @tournament.Text
+                                                </option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="TournamentId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Stage" class="control-label">Stage</label>
+                                        <select asp-for="Stage" class="form-control">
+                                            <option value="Group Stage">Group Stage</option>
+                                            <option value="Round of 16">Round of 16</option>
+                                            <option value="Quarter-Final">Quarter-Final</option>
+                                            <option value="Semi-Final">Semi-Final</option>
+                                            <option value="Final">Final</option>
+                                        </select>
+                                        <span asp-validation-for="Stage" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="GroupName" class="control-label">Group Name</label>
+                                        <input asp-for="GroupName" class="form-control" />
+                                        <span asp-validation-for="GroupName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="MatchNumber" class="control-label">Match Number</label>
+                                        <input asp-for="MatchNumber" class="form-control" type="number" min="1" />
+                                        <span asp-validation-for="MatchNumber" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Match Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="HomeTeamId" class="control-label">Home Team</label>
+                                    <select asp-for="HomeTeamId" class="form-control">
+                                        <option value="">Select Home Team</option>
+                                        @foreach (var team in ViewBag.Teams as List<SelectListItem>)
+                                        {
+                                            <option value="@team.Value" selected="@(team.Value == Model.HomeTeamId.ToString())">
+                                                @team.Text
+                                            </option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="HomeTeamId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="AwayTeamId" class="control-label">Away Team</label>
+                                    <select asp-for="AwayTeamId" class="form-control">
+                                        <option value="">Select Away Team</option>
+                                        @foreach (var team in ViewBag.Teams as List<SelectListItem>)
+                                        {
+                                            <option value="@team.Value" selected="@(team.Value == Model.AwayTeamId.ToString())">
+                                                @team.Text
+                                            </option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="AwayTeamId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="MatchDate" class="control-label">Match Date & Time</label>
+                                    <input asp-for="MatchDate" class="form-control" type="datetime-local"
+                                           value="@Model.MatchDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span asp-validation-for="MatchDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Venue" class="control-label">Venue</label>
+                                    <input asp-for="Venue" class="form-control" />
+                                    <span asp-validation-for="Venue" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a asp-action="Details" asp-route-id="@matchId" asp-route-type="@matchType"
+                       class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Important Notes</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                            <strong>Cannot change match type</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-history text-info"></i>
+                            Changing teams may affect statistics
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-calendar-alt text-primary"></i>
+                            Rescheduling may affect other matches
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-save text-success"></i>
+                            All changes are logged
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group-vertical w-100" role="group">
+                        <a asp-action="Details" asp-route-id="@matchId" asp-route-type="@matchType"
+                           class="btn btn-sm btn-info mb-2">View Match</a>
+                        <a asp-action="UpdateScore" asp-route-id="@matchId" asp-route-type="@matchType"
+                           class="btn btn-sm btn-success mb-2">Update Score</a>
+                        <a asp-action="StatsEntry" asp-route-id="@matchId" asp-route-type="@matchType"
+                           class="btn btn-sm btn-primary">Add Statistics</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,252 @@
+﻿@{
+    ViewData["Title"] = "Update Match Score";
+    var matchId = ViewBag.MatchId;
+    var matchType = ViewBag.MatchType as string;
+    var homeTeamName = ViewBag.HomeTeamName;
+    var awayTeamName = ViewBag.AwayTeamName;
+    var currentHomeScore = ViewBag.CurrentHomeScore;
+    var currentAwayScore = ViewBag.CurrentAwayScore;
+    var homePenaltyScore = ViewBag.HomePenaltyScore;
+    var awayPenaltyScore = ViewBag.AwayPenaltyScore;
+    var status = ViewBag.Status;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Update Match Score</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Match Information</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col-md-5 text-end">
+                            <h3>@homeTeamName</h3>
+                            <small class="text-muted">Home Team</small>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="score-display">
+                                @if (currentHomeScore.HasValue && currentAwayScore.HasValue)
+                                {
+                                    <h2>
+                                        <span class="home-score @(currentHomeScore > currentAwayScore ? "text-success" : "")">
+                                            @currentHomeScore
+                                        </span>
+                                        <span class="score-separator">-</span>
+                                        <span class="away-score @(currentAwayScore > currentHomeScore ? "text-success" : "")">
+                                            @currentAwayScore
+                                        </span>
+                                    </h2>
+                                }
+                                else
+                                {
+                                    <h3 class="text-muted">vs</h3>
+                                }
+                            </div>
+                            <div class="match-status">
+                                @{
+                                    var statusClass = status switch
+                                    {
+                                        "Scheduled" => "badge-secondary",
+                                        "InProgress" => "badge-warning",
+                                        "Completed" => "badge-success",
+                                        "Postponed" => "badge-info",
+                                        "Cancelled" => "badge-danger",
+                                        _ => "badge-secondary"
+                                    };
+                                }
+                                <span class="badge @statusClass">@status</span>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-start">
+                            <h3>@awayTeamName</h3>
+                            <small class="text-muted">Away Team</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="UpdateScore" method="post">
+                <input type="hidden" name="id" value="@matchId" />
+                <input type="hidden" name="type" value="@matchType" />
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Update Score</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-5 text-end">
+                                <h4>@homeTeamName</h4>
+                                <div class="form-group mb-3">
+                                    <label for="homeScore" class="form-label">Goals</label>
+                                    <input type="number" id="homeScore" name="homeScore"
+                                           class="form-control form-control-lg text-center"
+                                           value="@(currentHomeScore ?? 0)" min="0" max="99" />
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-center align-self-center">
+                                <h2 class="text-muted">vs</h2>
+                            </div>
+                            <div class="col-md-5 text-start">
+                                <h4>@awayTeamName</h4>
+                                <div class="form-group mb-3">
+                                    <label for="awayScore" class="form-label">Goals</label>
+                                    <input type="number" id="awayScore" name="awayScore"
+                                           class="form-control form-control-lg text-center"
+                                           value="@(currentAwayScore ?? 0)" min="0" max="99" />
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (matchType == "Tournament")
+                        {
+                            <hr />
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h5 class="text-center">Penalty Shootout (if applicable)</h5>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-5 text-end">
+                                    <div class="form-group mb-3">
+                                        <label for="homePenaltyScore" class="form-label">Penalty Goals</label>
+                                        <input type="number" id="homePenaltyScore" name="homePenaltyScore"
+                                               class="form-control text-center"
+                                               value="@(homePenaltyScore ?? 0)" min="0" max="99" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center align-self-center">
+                                    <h5 class="text-muted">PEN</h5>
+                                </div>
+                                <div class="col-md-5 text-start">
+                                    <div class="form-group mb-3">
+                                        <label for="awayPenaltyScore" class="form-label">Penalty Goals</label>
+                                        <input type="number" id="awayPenaltyScore" name="awayPenaltyScore"
+                                               class="form-control text-center"
+                                               value="@(awayPenaltyScore ?? 0)" min="0" max="99" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <hr />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="status" class="form-label">Match Status</label>
+                                    <select id="status" name="status" class="form-control">
+                                        <option value="Scheduled" selected="@(status == "Scheduled")">Scheduled</option>
+                                        <option value="InProgress" selected="@(status == "InProgress")">In Progress</option>
+                                        <option value="Completed" selected="@(status == "Completed")">Completed</option>
+                                        <option value="Postponed" selected="@(status == "Postponed")">Postponed</option>
+                                        <option value="Cancelled" selected="@(status == "Completed")">Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 align-self-end">
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" id="updateStats" name="updateStats" value="true" checked>
+                                    <label class="form-check-label" for="updateStats">
+                                        Update league/tournament standings
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0">Confirmation</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Important:</strong> Updating the score will:
+                            <ul class="mt-2">
+                                <li>Update match record</li>
+                                <li>Update league/tournament standings</li>
+                                <li>Update team statistics</li>
+                                <li>This action cannot be undone</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-group text-center">
+                            <button type="submit" class="btn btn-success btn-lg">Update Score</button>
+                            <a asp-action="Details" asp-route-id="@matchId" asp-route-type="@matchType"
+                               class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Scoring Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-futbol text-success"></i>
+                            <strong>Enter final score</strong> including extra time
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-crosshairs text-danger"></i>
+                            Penalty scores only for knockout matches
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-sync-alt text-primary"></i>
+                            Update status to "Completed" when done
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-chart-line text-warning"></i>
+                            Standings update automatically
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group-vertical w-100" role="group">
+                        <a asp-action="Details" asp-route-id="@matchId" asp-route-type="@matchType"
+                           class="btn btn-sm btn-info mb-2">View Match Details</a>
+                        <a asp-action="StatsEntry" asp-route-id="@matchId" asp-route-type="@matchType"
+                           class="btn btn-sm btn-primary mb-2">Add Player Statistics</a>
+                        @if (status == "InProgress")
+                        {
+                            <a asp-action="Live" asp-route-id="@matchId" asp-route-type="@matchType"
+                               class="btn btn-sm btn-danger">Go to Live Match</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .score-display h2 {
+        font-size: 2.5em;
+        font-weight: bold;
+    }
+
+    .form-control-lg {
+        font-size: 2em;
+        height: calc(2.5em + 1rem);
+    }
+</style>

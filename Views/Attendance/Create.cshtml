@@ -1,0 +1,207 @@
+﻿@using BeyondSportsNamibia.Controllers
+@model AttendanceCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Attendance Record";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Create Attendance Record</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Event Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="EventName" class="form-label">Event Name</label>
+                                    <input asp-for="EventName" class="form-control" />
+                                    <span asp-validation-for="EventName" class="text-danger"></span>
+                                    <small class="form-text text-muted">e.g., "Weekend Tournament" or "Team Training Session"</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="EventType" class="form-label">Event Type</label>
+                                    <select asp-for="EventType" class="form-control" id="eventTypeSelect">
+                                        <option value="Match">Match</option>
+                                        <option value="Training">Training</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <span asp-validation-for="EventType" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="EventDate" class="form-label">Event Date & Time</label>
+                                    <input asp-for="EventDate" type="datetime-local" class="form-control" />
+                                    <span asp-validation-for="EventDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="NumberOfAttendees" class="form-label">Number of Attendees</label>
+                                    <input asp-for="NumberOfAttendees" type="number" class="form-control" min="0" max="10000" />
+                                    <span asp-validation-for="NumberOfAttendees" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" id="eventReferenceSection" style="display: none;">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Event Reference (Optional)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label asp-for="EventReference" class="form-label">Link to Existing Event</label>
+                            <select asp-for="EventReference" class="form-control" id="eventReferenceSelect">
+                                <option value="">Select an existing event (optional)</option>
+                                <optgroup label="Upcoming Matches" id="matchesGroup"></optgroup>
+                                <optgroup label="Upcoming Training" id="trainingGroup"></optgroup>
+                            </select>
+                            <span asp-validation-for="EventReference" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Link this attendance record to an existing match or training session
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">Create Record</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-primary"></i>
+                            <strong>Event Type Matters</strong><br>
+                            Different types have different expected attendance
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-users text-success"></i>
+                            <strong>Accurate Count</strong><br>
+                            Count all attendees including players, staff, and spectators
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-calendar text-warning"></i>
+                            <strong>Date & Time</strong><br>
+                            Record the actual event time, not when recorded
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-link text-info"></i>
+                            <strong>Linking Events</strong><br>
+                            Optional but helps with reporting
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Expected Attendance</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-1">
+                            <strong>Matches:</strong> 50-500 attendees
+                        </li>
+                        <li class="mb-1">
+                            <strong>Training:</strong> 20-50 attendees
+                        </li>
+                        <li class="mb-1">
+                            <strong>Other Events:</strong> Varies
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const eventTypeSelect = document.getElementById('eventTypeSelect');
+            const eventReferenceSection = document.getElementById('eventReferenceSection');
+            const eventReferenceSelect = document.getElementById('eventReferenceSelect');
+            const matchesGroup = document.getElementById('matchesGroup');
+            const trainingGroup = document.getElementById('trainingGroup');
+
+            // Populate dropdowns from ViewBag
+            @if (ViewBag.UpcomingMatches != null)
+            {
+                    <text>
+                    var matches = @Html.Raw(Json.Serialize(ViewBag.UpcomingMatches));
+                    matches.forEach(function(match) {
+                        var option = document.createElement('option');
+                        option.value = match.value;
+                        option.textContent = match.text;
+                        matchesGroup.appendChild(option);
+                    });
+                    </text>
+            }
+
+            @if (ViewBag.UpcomingTraining != null)
+            {
+                    <text>
+                    var training = @Html.Raw(Json.Serialize(ViewBag.UpcomingTraining));
+                    training.forEach(function(session) {
+                        var option = document.createElement('option');
+                        option.value = session.value;
+                        option.textContent = session.text;
+                        trainingGroup.appendChild(option);
+                    });
+                    </text>
+            }
+
+            // Show/hide event reference section based on event type
+            function toggleEventReference() {
+                if (eventTypeSelect.value === 'Match' || eventTypeSelect.value === 'Training') {
+                    eventReferenceSection.style.display = 'block';
+                } else {
+                    eventReferenceSection.style.display = 'none';
+                }
+            }
+
+            eventTypeSelect.addEventListener('change', toggleEventReference);
+
+            // Set default date/time to now
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('EventDate').value = now.toISOString().slice(0, 16);
+
+            // Initial toggle
+            toggleEventReference();
+        });
+    </script>
+}

@@ -1,0 +1,586 @@
+﻿@model BeyondSportsNamibia.Models.ViewModels.SubStatsViewModel
+@{
+    ViewData["Title"] = "Assessment Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Sub-Stats Assessments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Assessment Details</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Assessment Details</h2>
+                <div>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Summary Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Assessment Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="text-center p-3">
+                        <h1 class="display-4 @GetScoreColor(Model.OverallPercentage)">@Model.OverallPercentage.ToString("0.0")%</h1>
+                        <p class="text-muted mb-0">Overall Score</p>
+                        <h4 class="mt-2">@Model.Grade</h4>
+                        <span class="badge @GetRecommendationBadgeClass(Model.Recommendation)">@Model.Recommendation</span>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="50%">Player:</th>
+                                    <td>@Model.PlayerName</td>
+                                </tr>
+                                <tr>
+                                    <th>Team:</th>
+                                    <td>@Model.TeamName</td>
+                                </tr>
+                                <tr>
+                                    <th>Position:</th>
+                                    <td>@Model.PlayerPosition</td>
+                                </tr>
+                                <tr>
+                                    <th>Assessment Type:</th>
+                                    <td>@Model.AssessmentType</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="50%">Date:</th>
+                                    <td>@Model.AssessmentDate.ToString("dd MMM yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <th>Season:</th>
+                                    <td>@Model.SeasonYear</td>
+                                </tr>
+                                <tr>
+                                    <th>Selectors:</th>
+                                    <td>@Model.NumberOfSelectors</td>
+                                </tr>
+                                <tr>
+                                    <th>Head Coach:</th>
+                                    <td>@(Model.HasHeadCoach ? "Yes" : "No")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="mt-3">
+                            <h6>Notes:</h6>
+                            <p class="text-muted">@Model.Notes</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div class="row mb-4">
+        <!-- Selector Scores -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Selector Scores</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.SelectorScores.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Selector</th>
+                                        <th>Fitness</th>
+                                        <th>Skills</th>
+                                        <th>Game Intel</th>
+                                        <th>Attitude</th>
+                                        <th>Potential</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var score in Model.SelectorScores)
+                                    {
+                                        <tr>
+                                            <td>@score.SelectorName</td>
+                                            <td>@score.FitnessScore</td>
+                                            <td>@score.SkillsScore</td>
+                                            <td>@score.GameIntelligenceScore</td>
+                                            <td>@score.AttitudeScore</td>
+                                            <td>@score.PotentialScore</td>
+                                            <td><strong>@score.TotalScore</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-active">
+                                        <td><strong>Total</strong></td>
+                                        <td colspan="5"></td>
+                                        <td><strong>@Model.TotalSelectorPercentage</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted p-3">
+                            <i class="fas fa-info-circle fa-2x mb-2"></i>
+                            <p>No selector scores recorded</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Head Coach Score -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Head Coach Assessment</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.HeadCoachScore != null)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <th width="60%">Fitness:</th>
+                                        <td>@Model.HeadCoachScore.FitnessScore</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Skills:</th>
+                                        <td>@Model.HeadCoachScore.SkillsScore</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Game Intel:</th>
+                                        <td>@Model.HeadCoachScore.GameIntelligenceScore</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Attitude:</th>
+                                        <td>@Model.HeadCoachScore.AttitudeScore</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Potential:</th>
+                                        <td>@Model.HeadCoachScore.PotentialScore</td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <th><strong>Total:</strong></th>
+                                        <td><strong>@Model.HeadCoachScore.TotalScore</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                @if (!string.IsNullOrEmpty(Model.HeadCoachScore.Comments))
+                                {
+                                    <h6>Comments:</h6>
+                                    <p class="text-muted">@Model.HeadCoachScore.Comments</p>
+                                }
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i>
+                                    Scored on: @Model.HeadCoachScore.ScoredDate.ToString("dd MMM yyyy HH:mm")
+                                </small>
+                            </div>
+                        </div>
+                    }
+                    else if (Model.HasHeadCoach)
+                    {
+                        <div class="text-center text-muted p-3">
+                            <i class="fas fa-user-tie fa-2x mb-2"></i>
+                            <p>Head coach assessment pending</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted p-3">
+                            <i class="fas fa-minus-circle fa-2x mb-2"></i>
+                            <p>Head coach assessment not required</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Scores Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Test Scores</h5>
+                    <a asp-action="TestScoring" asp-route-id="@Model.AssessmentId" class="btn btn-sm btn-light">
+                        <i class="fas fa-edit"></i> Edit Test Scores
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Fitness Tests -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Fitness Tests (25%)</h6>
+                            @if (Model.FitnessTests.Any())
+                            {
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Test</th>
+                                            <th>Score</th>
+                                            <th>Rating</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var test in Model.FitnessTests)
+                                        {
+                                            <tr>
+                                                <td>@test.TestName</td>
+                                                <td>@test.ScoreValue @test.ScoreUnit</td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="progress flex-grow-1 me-2" style="height: 10px;">
+                                                            <div class="progress-bar @GetProgressBarClass(test.Rating * 10 ?? 0)"
+                                                                 style="width: @(test.Rating * 10 ?? 0)%"></div>
+                                                        </div>
+                                                        <span>@test.Rating/10</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No fitness tests recorded</p>
+                            }
+                            <div class="text-end">
+                                <strong>Fitness Score: @Model.FitnessTestPercentage.ToString("0.0")%</strong>
+                            </div>
+                        </div>
+
+                        <!-- Skill Tests -->
+                        <div class="col-md-6">
+                            <h6>Skill Tests (50%)</h6>
+                            @if (Model.SkillTests.Any())
+                            {
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Skill</th>
+                                            <th>Success Rate</th>
+                                            <th>Rating</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var test in Model.SkillTests)
+                                        {
+                                            <tr>
+                                                <td>@test.TestName</td>
+                                                <td>
+                                                    @if (test.SuccessRate.HasValue)
+                                                    {
+                                                        <div class="progress" style="height: 10px;">
+                                                            <div class="progress-bar @GetProgressBarClass(test.SuccessRate.Value)"
+                                                                 style="width: @test.SuccessRate.Value%">
+                                                                @test.SuccessRate.Value.ToString("0")%
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">N/A</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="progress flex-grow-1 me-2" style="height: 10px;">
+                                                            <div class="progress-bar @GetProgressBarClass(test.Rating * 10 ?? 0)"
+                                                                 style="width: @(test.Rating * 10 ?? 0)%"></div>
+                                                        </div>
+                                                        <span>@test.Rating/10</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No skill tests recorded</p>
+                            }
+                            <div class="text-end">
+                                <strong>Skill Score: @Model.SkillTestPercentage.ToString("0.0")%</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Test Score -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <strong>Fitness Tests:</strong><br />
+                                        @Model.FitnessTestPercentage.ToString("0.0")% of 25%
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Skill Tests:</strong><br />
+                                        @Model.SkillTestPercentage.ToString("0.0")% of 50%
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Total Test Score:</strong><br />
+                                        <h4 class="mt-1">@((Model.FitnessTestPercentage + Model.SkillTestPercentage).ToString("0.0"))%</h4>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Weight in Final:</strong><br />
+                                        <h4 class="mt-1">75%</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Results -->
+    <div class="row">
+        <!-- Fitness Tests -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Fitness Tests</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.FitnessTests.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Test</th>
+                                        <th>Score</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var test in Model.FitnessTests)
+                                    {
+                                        <tr>
+                                            <td>@test.TestName</td>
+                                            <td>@test.ScoreValue @test.ScoreUnit</td>
+                                            <td>
+                                                @if (test.Rating.HasValue)
+                                                {
+                                                    <div class="rating-stars">
+                                                        @for (int i = 1; i <= 10; i++)
+                                                        {
+                                                            <i class="fas fa-star @(i <= test.Rating.Value ? "text-warning" : "text-muted")"></i>
+                                                        }
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <h4>@Model.FitnessTestPercentage.ToString("0.0")%</h4>
+                            <p class="text-muted mb-0">Fitness Test Score</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted p-3">
+                            <i class="fas fa-running fa-2x mb-2"></i>
+                            <p>No fitness tests recorded</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Tests -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Skill Tests</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.SkillTests.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Skill</th>
+                                        <th>Test</th>
+                                        <th>Success Rate</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var test in Model.SkillTests)
+                                    {
+                                        <tr>
+                                            <td>@test.SkillCategory</td>
+                                            <td>@test.TestName</td>
+                                            <td>
+                                                @if (test.SuccessRate.HasValue)
+                                                {
+                                                    <div class="progress" style="height: 20px;">
+                                                        <div class="progress-bar @GetProgressBarClass(test.SuccessRate.Value)"
+                                                             role="progressbar"
+                                                             style="width: @test.SuccessRate.Value%;"
+                                                             aria-valuenow="@test.SuccessRate.Value"
+                                                             aria-valuemin="0"
+                                                             aria-valuemax="100">
+                                                            @test.SuccessRate.Value.ToString("0")%
+                                                        </div>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">N/A</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (test.Rating.HasValue)
+                                                {
+                                                    <div class="rating-stars">
+                                                        @for (int i = 1; i <= 10; i++)
+                                                        {
+                                                            <i class="fas fa-star @(i <= test.Rating.Value ? "text-warning" : "text-muted")"></i>
+                                                        }
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <h4>@Model.SkillTestPercentage.ToString("0.0")%</h4>
+                            <p class="text-muted mb-0">Skill Test Score</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted p-3">
+                            <i class="fas fa-futbol fa-2x mb-2"></i>
+                            <p>No skill tests recorded</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <a asp-action="AssessmentScoring" asp-route-assessmentIds="@Model.AssessmentId" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Selector Scores
+                    </a>
+                    <a asp-action="TestScoring" asp-route-id="@Model.AssessmentId" class="btn btn-warning">
+                        <i class="fas fa-running"></i> Edit Test Scores
+                    </a>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button class="btn btn-outline-success">
+                        <i class="fas fa-file-export"></i> Export PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetScoreColor(decimal score)
+    {
+        if (score >= 80) return "text-success";
+        if (score >= 70) return "text-info";
+        if (score >= 60) return "text-warning";
+        return "text-danger";
+    }
+
+    string GetRecommendationBadgeClass(string recommendation)
+    {
+        return recommendation switch
+        {
+            "Highly Recommended" => "bg-success",
+            "Recommended" => "bg-info",
+            "Conditional" => "bg-warning",
+            "Review Required" => "bg-secondary",
+            "Not Recommended" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetProgressBarClass(decimal percentage)
+    {
+        if (percentage >= 80) return "bg-success";
+        if (percentage >= 60) return "bg-info";
+        if (percentage >= 40) return "bg-warning";
+        return "bg-danger";
+    }
+}
+
+@section Styles {
+    <style>
+        .rating-stars {
+            font-size: 0.9rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .card-header {
+            border-bottom: none;
+        }
+
+        .table-sm th, .table-sm td {
+            padding: 0.5rem;
+        }
+
+        .progress {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+        }
+    </style>
+}

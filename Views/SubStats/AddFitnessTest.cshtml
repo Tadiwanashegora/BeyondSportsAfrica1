@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Add Fitness Test";
+    var assessment = ViewBag.Assessment as SubStatsAssessment;
+    var testTypes = ViewBag.TestTypes as List<SelectListItem>;
+}
+
+<h2>Add Fitness Test</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5>Assessment Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Player:</strong> @assessment?.Player?.Name</p>
+                <p><strong>Date:</strong> @assessment?.AssessmentDate.ToString("dd/MM/yyyy")</p>
+                <p><strong>Type:</strong> @assessment?.AssessmentType</p>
+            </div>
+        </div>
+
+        <form asp-action="SubmitFitnessTest" method="post">
+            <input type="hidden" name="assessmentId" value="@assessment?.Id" />
+
+            <div class="form-group">
+                <label for="testType" class="control-label">Test Type *</label>
+                <select id="testType" name="testType" class="form-control" required>
+                    <option value="">-- Select Test Type --</option>
+                    @foreach (var type in testTypes)
+                    {
+                        <option value="@type.Value">@type.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="testName" class="control-label">Test Name (Optional)</label>
+                <input type="text" id="testName" name="testName" class="form-control"
+                       placeholder="e.g., 40m Sprint, Vertical Jump, etc." />
+            </div>
+
+            <div class="form-group">
+                <label for="scoreValue" class="control-label">Score Value</label>
+                <input type="number" id="scoreValue" name="scoreValue"
+                       class="form-control" step="0.01" />
+            </div>
+
+            <div class="form-group">
+                <label for="scoreUnit" class="control-label">Unit</label>
+                <select id="scoreUnit" name="scoreUnit" class="form-control">
+                    <option value="">-- Select Unit --</option>
+                    <option value="seconds">Seconds</option>
+                    <option value="meters">Meters</option>
+                    <option value="level">Level</option>
+                    <option value="reps">Repetitions</option>
+                    <option value="points">Points</option>
+                    <option value="kg">Kilograms</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="rating" class="control-label">Rating (1-10)</label>
+                <input type="number" id="rating" name="rating"
+                       class="form-control" min="1" max="10" />
+                <small class="form-text text-muted">1 = Poor, 10 = Excellent</small>
+            </div>
+
+            <div class="form-group">
+                <label for="notes" class="control-label">Notes</label>
+                <textarea id="notes" name="notes" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Add Test" class="btn btn-primary" />
+                <a asp-action="AssessmentDetails" asp-route-id="@assessment?.Id" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Common Fitness Tests</h5>
+            </div>
+            <div class="card-body">
+                <h6>Beep Test (Yo-Yo Test):</h6>
+                <ul>
+                    <li><strong>Unit:</strong> Level</li>
+                    <li><strong>Scoring:</strong> Higher level = better fitness</li>
+                    <li><strong>Typical Values:</strong> Professional: 17+, Good: 13-16, Average: 10-12</li>
+                </ul>
+
+                <h6>Speed Test (40m Sprint):</h6>
+                <ul>
+                    <li><strong>Unit:</strong> Seconds</li>
+                    <li><strong>Scoring:</strong> Lower time = better speed</li>
+                    <li><strong>Typical Values:</strong> Fast: < 5.0s, Good: 5.0-5.5s, Average: 5.5-6.0s</li>
+                </ul>
+
+                <h6>Strength Test:</h6>
+                <ul>
+                    <li><strong>Examples:</strong> Bench press, Squat, Deadlift</li>
+                    <li><strong>Unit:</strong> Kilograms or Repetitions</li>
+                </ul>
+
+                <h6>Agility Test:</h6>
+                <ul>
+                    <li><strong>Examples:</strong> T-test, Illinois agility test</li>
+                    <li><strong>Unit:</strong> Seconds</li>
+                    <li><strong>Scoring:</strong> Lower time = better agility</li>
+                </ul>
+
+                <h6>Endurance Test:</h6>
+                <ul>
+                    <li><strong>Examples:</strong> Cooper test (12-minute run)</li>
+                    <li><strong>Unit:</strong> Meters</li>
+                    <li><strong>Scoring:</strong> Longer distance = better endurance</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

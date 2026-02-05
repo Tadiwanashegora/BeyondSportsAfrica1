@@ -1,0 +1,428 @@
+﻿@using BeyondSportsNamibia.ViewModels
+@using BeyondSportsNamibia.Models.ViewModels
+@model List<TopScorerViewModel>
+
+@{
+    ViewData["Title"] = "Top Scorers";
+}
+
+<h1>Top Scorers</h1>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="TopScorers" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <select name="season" class="form-control">
+                            <option value="">All Seasons</option>
+                            @foreach (var season in ViewBag.Seasons as List<int>)
+                            {
+                                <option value="@season" selected="@(ViewBag.Season == season)">
+                                    @season
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="limit" class="form-control">
+                            <option value="10" selected="@(ViewBag.Limit == 10)">Top 10</option>
+                            <option value="20" selected="@(ViewBag.Limit == 20)">Top 20</option>
+                            <option value="50" selected="@(ViewBag.Limit == 50)">Top 50</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="btn-group" role="group">
+                            <a asp-action="PlayerStats" class="btn btn-info">All Player Stats</a>
+                            <a asp-action="ExportStats" asp-route-season="@ViewBag.Season"
+                               class="btn btn-success">Export CSV</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <!-- Golden Boot Standings -->
+    <div class="row mb-4">
+        @for (int i = 0; i < Math.Min(3, Model.Count); i++)
+        {
+            var scorer = Model[i];
+            var medalClass = i == 0 ? "gold" : i == 1 ? "silver" : "bronze";
+            var cardClass = i == 0 ? "border-warning" : i == 1 ? "border-secondary" : "border-danger";
+
+            <div class="col-md-4">
+                <div class="card h-100 @cardClass">
+                    <div class="card-header text-white bg-@medalClass">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                @if (i == 0)
+                                {
+                                    <i class="fas fa-trophy"></i>
+                                }
+                                else if (i == 1)
+                                {
+                                    <i class="fas fa-medal"></i>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-award"></i>
+                                }
+                                @(i + 1)st Place
+                            </h5>
+                            <span class="badge bg-dark">@scorer.Goals Goals</span>
+                        </div>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="player-avatar mb-3">
+                            <div class="avatar-circle @medalClass">
+                                <span class="avatar-initials">@GetInitials(scorer.PlayerName)</span>
+                            </div>
+                        </div>
+                        <h4>@scorer.PlayerName</h4>
+                        <p class="text-muted">@scorer.TeamName</p>
+
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="stat-small">
+                                    <div class="stat-number">@scorer.GamesPlayed</div>
+                                    <div class="stat-label">Games</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-small">
+                                    <div class="stat-number">@scorer.Assists</div>
+                                    <div class="stat-label">Assists</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" style="width: @(Math.Min(scorer.GoalsPerGame * 20, 100))%">
+                                    @scorer.GoalsPerGame.ToString("F2") Goals/Game
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a asp-action="Details" asp-controller="Players" asp-route-id="@scorer.PlayerId"
+                           class="btn btn-sm btn-outline-primary">View Player</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Full Top Scorers Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Top Scorers Leaderboard</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="60">Rank</th>
+                                    <th>Player</th>
+                                    <th>Team</th>
+                                    <th>Games</th>
+                                    <th>Goals</th>
+                                    <th>Assists</th>
+                                    <th>Goals/Game</th>
+                                    <th>Total Points</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Count; i++)
+                                {
+                                    var scorer = Model[i];
+                                    <tr class="@(i < 3 ? "table-" + (i == 0 ? "warning" : i == 1 ? "secondary" : "danger") : "")">
+                                        <td>
+                                            <div class="rank-circle @(i < 3 ? "rank-" + (i + 1) : "")">
+                                                @(i + 1)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong>@scorer.PlayerName</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@scorer.TeamName</span>
+                                        </td>
+                                        <td>@scorer.GamesPlayed</td>
+                                        <td>
+                                            <span class="badge bg-success">@scorer.Goals</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@scorer.Assists</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge @(scorer.GoalsPerGame >= 0.5m ? "bg-success" : scorer.GoalsPerGame >= 0.2m ? "bg-info" : "bg-secondary")">
+                                                @scorer.GoalsPerGame.ToString("F2")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong>@(scorer.Goals * 3 + scorer.Assists)</strong>
+                                            <small class="text-muted">(3 pts per goal, 1 pt per assist)</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a asp-action="Details" asp-controller="Players" asp-route-id="@scorer.PlayerId"
+                                                   class="btn btn-sm btn-info">View</a>
+                                                <a asp-action="GetPlayerStatsChart" asp-controller="Stats"
+                                                   asp-route-playerId="@scorer.PlayerId" asp-route-season="@ViewBag.Season"
+                                                   class="btn btn-sm btn-primary">Chart</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Charts -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Goals Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="goalsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Goals per Game Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="goalsPerGameChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>No Top Scorers Data</h4>
+        <p>No scoring data found for the selected season. Try selecting a different season.</p>
+    </div>
+}
+
+@functions {
+    private string GetInitials(string fullName)
+    {
+        if (string.IsNullOrEmpty(fullName))
+            return "??";
+
+        var names = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Substring(0, Math.Min(2, names[0].Length)).ToUpper();
+        else
+            return "??";
+    }
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (Model.Any())
+            {
+                    <text>
+                    // Goals Chart
+                    var goalsCtx = document.getElementById('goalsChart').getContext('2d');
+                    var goalsChart = new Chart(goalsCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: [@Html.Raw(string.Join(", ", Model.Take(10).Select(s => $"'{s.PlayerName.Split(' ').Last()}'")))],
+                            datasets: [{
+                                label: 'Goals',
+                                data: [@string.Join(", ", Model.Take(10).Select(s => s.Goals))],
+                                backgroundColor: '#28a745',
+                                borderColor: '#218838',
+                                borderWidth: 1
+                            }, {
+                                label: 'Assists',
+                                data: [@string.Join(", ", Model.Take(10).Select(s => s.Assists))],
+                                backgroundColor: '#17a2b8',
+                                borderColor: '#138496',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Top 10 Scorers - Goals & Assists'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Count'
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Goals per Game Chart
+                    var goalsPerGameCtx = document.getElementById('goalsPerGameChart').getContext('2d');
+                    var goalsPerGameChart = new Chart(goalsPerGameCtx, {
+                        type: 'line',
+                        data: {
+                            labels: [@Html.Raw(string.Join(", ", Model.Take(10).Select(s => $"'{s.PlayerName.Split(' ').Last()}'")))],
+                            datasets: [{
+                                label: 'Goals per Game',
+                                data: [@string.Join(", ", Model.Take(10).Select(s => s.GoalsPerGame))],
+                                borderColor: '#ffc107',
+                                backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Goals per Game Ratio'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Goals/Game'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}
+
+<style>
+    .bg-gold {
+        background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+    }
+
+    .bg-silver {
+        background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%) !important;
+    }
+
+    .bg-bronze {
+        background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%) !important;
+    }
+
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 2em;
+        font-weight: bold;
+        color: white;
+    }
+
+        .avatar-circle.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3);
+        }
+
+        .avatar-circle.silver {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+            box-shadow: 0 4px 15px rgba(160, 160, 160, 0.3);
+        }
+
+        .avatar-circle.bronze {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+            box-shadow: 0 4px 15px rgba(205, 127, 50, 0.3);
+        }
+
+    .avatar-initials {
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .rank-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        margin: 0 auto;
+    }
+
+        .rank-circle.rank-1 {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        .rank-circle.rank-2 {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+        }
+
+        .rank-circle.rank-3 {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+        }
+
+        .rank-circle:not(.rank-1):not(.rank-2):not(.rank-3) {
+            background: #6c757d;
+        }
+
+    .stat-small .stat-number {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #343a40;
+    }
+
+    .stat-small .stat-label {
+        font-size: 0.8em;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .progress-bar {
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+</style>

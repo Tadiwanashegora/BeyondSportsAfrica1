@@ -1,0 +1,86 @@
+﻿@model TrainingSession
+
+@{
+    ViewData["Title"] = "Edit Training Session";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Edit Training Session</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group">
+                            <label asp-for="TeamId" class="control-label"></label>
+                            <select asp-for="TeamId" class="form-control" required>
+                                <option value="">-- Select Team --</option>
+                                @foreach (var team in ViewBag.Teams as List<SelectListItem>)
+                                {
+                                    <option value="@team.Value">@team.Text</option>
+                                }
+                            </select>
+                            <span asp-validation-for="TeamId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="SessionDate" class="control-label"></label>
+                                    <input asp-for="SessionDate" type="datetime-local" class="form-control" />
+                                    <span asp-validation-for="SessionDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="SessionType" class="control-label"></label>
+                                    <select asp-for="SessionType" class="form-control">
+                                        @foreach (var type in ViewBag.SessionTypes as List<SelectListItem>)
+                                        {
+                                            <option value="@type.Value">@type.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="SessionType" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="DurationMinutes" class="control-label"></label>
+                                    <input asp-for="DurationMinutes" class="form-control" min="30" max="240" />
+                                    <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="Location" class="control-label"></label>
+                                    <input asp-for="Location" class="form-control" />
+                                    <span asp-validation-for="Location" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="submit" value="Save Changes" class="btn btn-primary" />
+                            <a asp-action="Sessions" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,411 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container-fluid px-0">
+    <!-- Hero Section -->
+    <div class="hero-section bg-gradient-primary text-white rounded-3 p-4 p-md-5 mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold mb-3">Welcome to Beyond Sports Namibia</h1>
+                <p class="lead mb-4">Revolutionizing sports management in Namibia through technology, analytics, and professional development.</p>
+                @if (!User.Identity.IsAuthenticated)
+                {
+                    <div class="d-flex gap-3">
+                        <a asp-controller="Account" asp-action=a"Register" class="btn btn-light btn-lg px-4">
+                            <i class="fas fa-user-plus me-2"></i>Get Started
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <p class="h4 mb-0">Welcome back, @User.Identity.Name!</p>
+                    <p class="mb-0">Ready to manage your sports activities?</p>
+                }
+            </div>
+            <div class="col-md-4 text-center">
+                <img src="~/images/beyond_sports_logo.png" alt="Beyond Sports Namibia" class="img-fluid" style="max-height: 250px;">
+            </div>
+        </div>
+    </div>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon bg-primary text-white">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stats-number">@ViewBag.PlayerCount</div>
+                    <div class="stats-label">Active Players</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon bg-success text-white">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <div class="stats-number">@ViewBag.TeamCount</div>
+                    <div class="stats-label">Teams Registered</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon bg-warning text-white">
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                    <div class="stats-number">@ViewBag.MatchCount</div>
+                    <div class="stats-label">Matches Scheduled</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon bg-info text-white">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stats-number">@ViewBag.TournamentCount</div>
+                    <div class="stats-label">Active Tournaments</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Based on Role -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Quick Actions</h5>
+                        <span class="badge bg-primary">Based on your role</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Players")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-user-plus"></i>
+                                    </div>
+                                    <h6>Manage Players</h6>
+                                    <p class="text-muted small mb-0">Add, edit, or remove players from the system</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Teams")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-users-cog"></i>
+                                    </div>
+                                    <h6>Team Management</h6>
+                                    <p class="text-muted small mb-0">Configure teams and assign players</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Leagues")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                    <h6>League Setup</h6>
+                                    <p class="text-muted small mb-0">Create and manage leagues</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Reports", "Stats")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <h6>View Reports</h6>
+                                    <p class="text-muted small mb-0">Generate system analytics</p>
+                                </div>
+                            }
+                            else if (User.IsInRole("Organisation"))
+                            {
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Players")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-user-friends"></i>
+                                    </div>
+                                    <h6>My Players</h6>
+                                    <p class="text-muted small mb-0">Manage your organization's players</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Teams")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-tshirt"></i>
+                                    </div>
+                                    <h6>Team Roster</h6>
+                                    <p class="text-muted small mb-0">View and manage your teams</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Calendar", "Training")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <h6>Training Schedule</h6>
+                                    <p class="text-muted small mb-0">Plan and schedule training sessions</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("Index", "Attendance")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                    <h6>Attendance</h6>
+                                    <p class="text-muted small mb-0">Track player attendance</p>
+                                </div>
+                            }
+                            else if (User.IsInRole("Player"))
+                            {
+                                <div class="action-card" onclick="window.location.href='@Url.Action("MyProfile", "Players")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-user-edit"></i>
+                                    </div>
+                                    <h6>Update Profile</h6>
+                                    <p class="text-muted small mb-0">Edit your personal information</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("MyTeams", "Teams")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h6>My Teams</h6>
+                                    <p class="text-muted small mb-0">View your team memberships</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("MySchedule", "Training")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-running"></i>
+                                    </div>
+                                    <h6>Training Schedule</h6>
+                                    <p class="text-muted small mb-0">View upcoming training sessions</p>
+                                </div>
+                                <div class="action-card" onclick="window.location.href='@Url.Action("MyStats", "Stats")'">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <h6>My Performance</h6>
+                                    <p class="text-muted small mb-0">Track your statistics</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-8 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Activity</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex align-items-center border-0 px-0">
+                                <div class="bg-primary rounded-circle p-2 me-3">
+                                    <i class="fas fa-bell text-white"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Welcome to the new season!</h6>
+                                    <p class="text-muted small mb-0">Season 2024 registrations are now open</p>
+                                    <small class="text-muted">2 hours ago</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center border-0 px-0">
+                                <div class="bg-success rounded-circle p-2 me-3">
+                                    <i class="fas fa-futbol text-white"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Upcoming Match</h6>
+                                    <p class="text-muted small mb-0">Team A vs Team B - Tomorrow at 3:00 PM</p>
+                                    <small class="text-muted">1 day ago</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center border-0 px-0">
+                                <div class="bg-warning rounded-circle p-2 me-3">
+                                    <i class="fas fa-calendar-alt text-white"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Training Session Updated</h6>
+                                    <p class="text-muted small mb-0">Friday training moved to Saturday 9:00 AM</p>
+                                    <small class="text-muted">2 days ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">System Performance</span>
+                                <span class="fw-bold text-success">98%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: 98%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Database Health</span>
+                                <span class="fw-bold text-success">100%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Active Users</span>
+                                <span class="fw-bold text-primary">@ViewBag.ActiveUsers</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-primary" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <small>System is running optimally. All services are operational.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Features for Non-Authenticated Users -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Why Choose Beyond Sports Namibia?</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-primary bg-gradient rounded-circle p-3 mb-3 mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-chart-line text-white fs-3"></i>
+                        </div>
+                        <h4 class="card-title">Advanced Analytics</h4>
+                        <p class="card-text">Track player performance with detailed statistics and insights to improve team strategy.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-success bg-gradient rounded-circle p-3 mb-3 mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-users-cog text-white fs-3"></i>
+                        </div>
+                        <h4 class="card-title">Team Management</h4>
+                        <p class="card-text">Efficiently manage teams, schedules, and player assignments all in one platform.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-warning bg-gradient rounded-circle p-3 mb-3 mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-trophy text-white fs-3"></i>
+                        </div>
+                        <h4 class="card-title">Tournament Management</h4>
+                        <p class="card-text">Organize and manage tournaments with automated scheduling and results tracking.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card bg-light border-0">
+                    <div class="card-body text-center p-5">
+                        <h2 class="mb-4">Ready to Elevate Your Sports Management?</h2>
+                        <p class="lead mb-4">Join hundreds of sports organizations already using our platform.</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">
+                                <i class="fas fa-rocket me-2"></i>Start Free Trial
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-lg px-4">
+                                <i class="fas fa-play-circle me-2"></i>Watch Demo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Latest News Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Latest News & Updates</h5>
+                    <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <span class="badge bg-info mb-2">New Feature</span>
+                                    <h6 class="card-title">Mobile App Now Available</h6>
+                                    <p class="card-text small text-muted">Access your sports management tools on the go with our new mobile application.</p>
+                                    <small class="text-muted">Posted: @DateTime.Now.AddDays(-2).ToString("MMMM dd, yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <span class="badge bg-success mb-2">Announcement</span>
+                                    <h6 class="card-title">2024 National Championships</h6>
+                                    <p class="card-text small text-muted">Registration for the national championships is now open. Don't miss out!</p>
+                                    <small class="text-muted">Posted: @DateTime.Now.AddDays(-5).ToString("MMMM dd, yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <span class="badge bg-warning mb-2">Maintenance</span>
+                                    <h6 class="card-title">Scheduled System Update</h6>
+                                    <p class="card-text small text-muted">System maintenance scheduled for this weekend. Brief downtime expected.</p>
+                                    <small class="text-muted">Posted: @DateTime.Now.AddDays(-7).ToString("MMMM dd, yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add interactive functionality
+    $(document).ready(function() {
+        // Animate stats cards on scroll
+        $('.stats-card').each(function() {
+            $(this).css('opacity', '0').css('transform', 'translateY(20px)');
+        });
+
+        // Animate action cards
+        $('.action-card').hover(
+            function() {
+                $(this).css('transform', 'translateY(-5px)');
+            },
+            function() {
+                $(this).css('transform', 'translateY(0)');
+            }
+        );
+
+        // Smooth scrolling for internal links
+        $('a[href^="#"]').on('click', function(event) {
+            if (this.hash !== "") {
+                event.preventDefault();
+                $('html, body').animate({
+                    scrollTop: $(this.hash).offset().top - 70
+                }, 800);
+            }
+        });
+    });
+</script>

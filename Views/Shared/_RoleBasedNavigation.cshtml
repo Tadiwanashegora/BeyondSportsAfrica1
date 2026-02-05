@@ -1,0 +1,214 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@inject SignInManager<Users> SignInManager
+@inject UserManager<Users>  UserManager
+
+@{
+    var activeRole = User.FindFirst("ActiveRole")?.Value
+        ?? User.FindFirst(ClaimTypes.Role)?.Value
+        ?? "";
+}
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <!-- Common navigation for all authenticated users -->
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+
+        <!-- Admin Navigation -->
+        @if (User.IsInRole("Admin") && activeRole == "Admin")
+        {
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-primary" href="#" id="adminDropdown" role="button"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-shield-check"></i> Admin
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Users">
+                            <i class="bi bi-people"></i> Manage Users
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="ManageRoles">
+                            <i class="bi bi-person-badge"></i> Manage Roles
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Products">
+                            <i class="bi bi-box"></i> All Products
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Bookings">
+                            <i class="bi bi-calendar-check"></i> All Bookings
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Admin" asp-action="Tenants">
+                            <i class="bi bi-building"></i> Tenants
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        }
+
+        <!-- Seller Navigation -->
+        @if (User.IsInRole("Seller") && activeRole == "Seller")
+        {
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-success" href="#" id="sellerDropdown" role="button"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-shop"></i> Seller
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="sellerDropdown">
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="MyProducts">
+                            <i class="bi bi-box-seam"></i> My Products
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="MyServices">
+                            <i class="bi bi-briefcase"></i> My Services
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="Inventory">
+                            <i class="bi bi-clipboard-data"></i> Inventory
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="MyBookings">
+                            <i class="bi bi-calendar-event"></i> Bookings
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Seller" asp-action="Sales">
+                            <i class="bi bi-graph-up"></i> Sales Reports
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        }
+
+        <!-- User Navigation -->
+        @if (User.IsInRole("User") && activeRole == "User")
+        {
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-info" href="#" id="userDropdown" role="button"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person"></i> My Account
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="Browse">
+                            <i class="bi bi-search"></i> Browse Products
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="MyBookings">
+                            <i class="bi bi-calendar-check"></i> My Bookings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="User" asp-action="Profile">
+                            <i class="bi bi-person-circle"></i> My Profile
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        }
+
+        <!-- User Info and Logout -->
+        <li class="nav-item dropdown ms-auto">
+            <a class="nav-link dropdown-toggle" href="#" id="userInfoDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i> @User.Identity.Name
+                @if (!string.IsNullOrEmpty(activeRole))
+                {
+                    <span class="badge bg-secondary">@activeRole</span>
+                }
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userInfoDropdown">
+                <li><h6 class="dropdown-header">Logged in as: @activeRole</h6></li>
+                <li><hr class="dropdown-divider"></li>
+
+                @* Show option to switch roles if user has multiple roles *@
+                @{
+                    var currentUser = await UserManager.GetUserAsync(User);
+                    if (currentUser != null)
+                    {
+                        var userRoles = await UserManager.GetRolesAsync(currentUser);
+                        if (userRoles.Count > 1)
+                        {
+                            <li><h6 class="dropdown-header">Switch Role:</h6></li>
+                            @foreach (var role in userRoles)
+                            {
+                                if (role != activeRole)
+                                {
+                                    <li>
+                                        <form asp-page="/Account/Logout" asp-route-returnUrl="/Account/Login" method="post">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-arrow-repeat"></i> Switch to @role
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                            }
+                            <li><hr class="dropdown-divider"></li>
+                        }
+                    }
+                }
+
+                <li>
+                    <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
+                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                        <button type="submit" class="dropdown-item">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <!-- Public Navigation -->
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        </li>
+    }
+</ul>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+}

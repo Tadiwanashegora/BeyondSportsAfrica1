@@ -1,0 +1,181 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Collections.Generic
+@model PlayerCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit Player";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Edit Player</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="control-label">Full Name</label>
+                                    <input asp-for="Name" class="form-control" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Age" class="control-label"></label>
+                                    <input asp-for="Age" class="form-control" />
+                                    <span asp-validation-for="Age" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Position" class="control-label"></label>
+                                    <select asp-for="Position" class="form-control">
+                                        <option value="">Select Position</option>
+                                        <option value="Goalkeeper">Goalkeeper</option>
+                                        <option value="Defender">Defender</option>
+                                        <option value="Midfielder">Midfielder</option>
+                                        <option value="Forward">Forward</option>
+                                    </select>
+                                    <span asp-validation-for="Position" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="DateOfBirth" class="control-label">Date of Birth</label>
+                                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="School" class="control-label"></label>
+                                    <input asp-for="School" class="form-control" />
+                                    <span asp-validation-for="School" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="NationalTeam" class="control-label">National Team</label>
+                                    <input asp-for="NationalTeam" class="form-control" />
+                                    <span asp-validation-for="NationalTeam" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Contact Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ContactNumber" class="control-label">Contact Number</label>
+                                    <input asp-for="ContactNumber" class="form-control" />
+                                    <span asp-validation-for="ContactNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="EmergencyContact" class="control-label">Emergency Contact</label>
+                                    <input asp-for="EmergencyContact" class="form-control" />
+                                    <span asp-validation-for="EmergencyContact" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Team Assignment</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="TeamId" class="control-label">Team</label>
+
+                                    @{
+                                        // Accept any enumerable (SelectList, List<SelectListItem>, etc.)
+                                        var teams = ViewBag.Teams as IEnumerable<SelectListItem> ?? new List<SelectListItem>();
+                                    }
+
+                                    <select asp-for="TeamId" class="form-control">
+                                        <option value="">No Team</option>
+                                        @foreach (var team in teams)
+                                        {
+                                            <option value="@team.Value" selected="@(team.Value == Model.TeamId?.ToString() ? "selected" : null)">
+                                                @team.Text
+                                            </option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="TeamId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="JerseyNumber" class="control-label">Jersey Number</label>
+                                    <input asp-for="JerseyNumber" class="form-control" />
+                                    <span asp-validation-for="JerseyNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Important Notes</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                            Changing team will remove player from current team
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-sync-alt text-info"></i>
+                            Statistics remain with the player
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-history text-primary"></i>
+                            Team history will be updated
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-save text-success"></i>
+                            Changes are saved immediately
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

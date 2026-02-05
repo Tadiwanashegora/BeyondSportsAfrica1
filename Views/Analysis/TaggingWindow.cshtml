@@ -1,0 +1,516 @@
+﻿@{
+    ViewData["Title"] = "Tagging Window";
+    var upload = ViewBag.Upload ?? false;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Beyond Sports Namibia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --primary-dark: #6c3483;
+            --secondary: #2d9cdb;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .tagging-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+            .top-bar h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .video-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            background: #16213e;
+        }
+
+        .video-container {
+            flex: 1;
+            background: #000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        video {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+        }
+
+        .video-controls {
+            background: #0f3460;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .tagging-panel {
+            width: 400px;
+            background: #0f3460;
+            padding: 1.5rem;
+            overflow-y: auto;
+            border-left: 2px solid var(--primary);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag-button {
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .tag-button:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(142, 68, 173, 0.4);
+            }
+
+            .tag-button:active {
+                transform: translateY(0);
+            }
+
+        .events-list {
+            margin-top: 1.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            background: #16213e;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        .event-time {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-label {
+            font-weight: 600;
+            color: white;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary-custom:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(142, 68, 173, 0.4);
+            }
+
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .upload-area:hover {
+                background: rgba(142, 68, 173, 0.1);
+                border-color: var(--primary-dark);
+            }
+
+            .upload-area.drag-over {
+                background: rgba(142, 68, 173, 0.2);
+                border-color: var(--success);
+            }
+    </style>
+</head>
+<body>
+    <div class="tagging-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h1>
+                <i class="bi bi-camera-video-fill"></i> Tagging Window
+            </h1>
+            <div>
+                <button class="btn btn-primary-custom me-2" onclick="exportEvents()">
+                    <i class="bi bi-download"></i> Export
+                </button>
+                <button class="btn btn-primary-custom" onclick="goBack()">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container" id="videoContainer">
+                    <div class="upload-area" id="uploadArea" style="@(upload ? "display: block;" : "display: none;")">
+                        <i class="bi bi-cloud-upload" style="font-size: 3rem; color: var(--primary);"></i>
+                        <h4 class="mt-3">Drop your video here or click to browse</h4>
+                        <p class="text-muted">Supported formats: MP4, AVI, MOV, MKV</p>
+                        <input type="file" id="fileInput" accept="video/*" style="display: none;">
+                    </div>
+                    <video id="videoPlayer" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <div class="video-controls">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <button class="btn btn-primary-custom w-100" onclick="playPause()">
+                                <i class="bi bi-play-fill" id="playIcon"></i> Play/Pause
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary-custom w-100" onclick="skipBackward()">
+                                <i class="bi bi-skip-backward-fill"></i> -5s
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary-custom w-100" onclick="skipForward()">
+                                <i class="bi bi-skip-forward-fill"></i> +5s
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-secondary p-2 w-100" id="currentTime">00:00 / 00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tagging Panel -->
+            <div class="tagging-panel">
+                <h5 class="mb-3">
+                    <i class="bi bi-tag-fill"></i> Tag Events
+                </h5>
+
+                <div class="button-grid" id="buttonGrid">
+                    <!-- Buttons will be loaded dynamically -->
+                    <button class="tag-button" onclick="tagEvent('Goal')">Goal</button>
+                    <button class="tag-button" onclick="tagEvent('Assist')">Assist</button>
+                    <button class="tag-button" onclick="tagEvent('Shot')">Shot</button>
+                    <button class="tag-button" onclick="tagEvent('Save')">Save</button>
+                    <button class="tag-button" onclick="tagEvent('Penalty')">Penalty</button>
+                    <button class="tag-button" onclick="tagEvent('Foul')">Foul</button>
+                </div>
+
+                <hr style="border-color: rgba(255,255,255,0.2);">
+
+                <h6 class="mb-2">
+                    <i class="bi bi-clock-history"></i> Recent Events
+                </h6>
+                <div class="events-list" id="eventsList">
+                    <p class="text-muted">No events tagged yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let videoPlayer;
+        let uploadArea;
+        let fileInput;
+        let currentStreamId = null;
+        let taggedEvents = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            videoPlayer = document.getElementById('videoPlayer');
+            uploadArea = document.getElementById('uploadArea');
+            fileInput = document.getElementById('fileInput');
+
+            // Check if we need to show upload area
+            const urlParams = new URLSearchParams(window.location.search);
+            const shouldUpload = urlParams.get('upload') === 'true';
+
+            if (shouldUpload) {
+                setupUploadArea();
+            } else {
+                // Load existing stream or template
+                loadStreamOrTemplate();
+            }
+
+            // Video player event listeners
+            if (videoPlayer) {
+                videoPlayer.addEventListener('timeupdate', updateTime);
+                videoPlayer.addEventListener('play', () => {
+                    document.getElementById('playIcon').className = 'bi bi-pause-fill';
+                });
+                videoPlayer.addEventListener('pause', () => {
+                    document.getElementById('playIcon').className = 'bi bi-play-fill';
+                });
+            }
+        });
+
+        function setupUploadArea() {
+            uploadArea.style.display = 'block';
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileUpload(file) {
+            if (!file.type.startsWith('video/')) {
+                alert('Please upload a valid video file');
+                return;
+            }
+
+            // Create object URL for the video
+            const videoUrl = URL.createObjectURL(file);
+
+            // Hide upload area and show video player
+            uploadArea.style.display = 'none';
+            videoPlayer.style.display = 'block';
+            videoPlayer.src = videoUrl;
+
+            // Generate a temporary stream ID
+            currentStreamId = 'temp_' + Date.now();
+
+            console.log('Video loaded:', file.name);
+        }
+
+        function loadStreamOrTemplate() {
+            // Check for stream info in session storage
+            const liveStreamInfo = sessionStorage.getItem('liveStreamInfo');
+            const selectedTemplate = sessionStorage.getItem('selectedTemplate');
+
+            if (liveStreamInfo) {
+                const streamInfo = JSON.parse(liveStreamInfo);
+                // Handle live stream setup
+                console.log('Setting up live stream:', streamInfo);
+            } else if (selectedTemplate) {
+                const template = JSON.parse(selectedTemplate);
+                // Load template configuration
+                console.log('Loading template:', template);
+            }
+        }
+
+        function tagEvent(eventType) {
+            if (!videoPlayer || !videoPlayer.src) {
+                alert('Please load a video first');
+                return;
+            }
+
+            const currentTime = videoPlayer.currentTime;
+            const event = {
+                type: eventType,
+                time: currentTime,
+                timestamp: new Date().toISOString()
+            };
+
+            taggedEvents.push(event);
+            updateEventsList();
+
+            // Send to server
+            saveEvent(event);
+
+            console.log('Event tagged:', event);
+        }
+
+        async function saveEvent(event) {
+            if (!currentStreamId) {
+                console.warn('No stream ID available');
+                return;
+            }
+
+            try {
+                const response = await fetch('/Analysis/RecordEvent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        streamId: currentStreamId,
+                        eventType: event.type,
+                        label: event.type,
+                        clickTime: event.time,
+                        startTime: Math.max(0, event.time - 5),
+                        endTime: event.time + 5,
+                        clipDuration: 10,
+                        timestamp: event.timestamp,
+                        period: '1',
+                        category: 'General'
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    console.log('Event saved successfully');
+                } else {
+                    console.error('Failed to save event:', data.message);
+                }
+            } catch (error) {
+                console.error('Error saving event:', error);
+            }
+        }
+
+        function updateEventsList() {
+            const eventsList = document.getElementById('eventsList');
+
+            if (taggedEvents.length === 0) {
+                eventsList.innerHTML = '<p class="text-muted">No events tagged yet</p>';
+                return;
+            }
+
+            eventsList.innerHTML = taggedEvents
+                .slice()
+                .reverse()
+                .map(event => `
+                    <div class="event-item">
+                        <div class="event-time">${formatTime(event.time)}</div>
+                        <div class="event-label">${event.type}</div>
+                    </div>
+                `).join('');
+        }
+
+        function playPause() {
+            if (!videoPlayer || !videoPlayer.src) return;
+
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+            } else {
+                videoPlayer.pause();
+            }
+        }
+
+        function skipBackward() {
+            if (!videoPlayer || !videoPlayer.src) return;
+            videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - 5);
+        }
+
+        function skipForward() {
+            if (!videoPlayer || !videoPlayer.src) return;
+            videoPlayer.currentTime = Math.min(videoPlayer.duration, videoPlayer.currentTime + 5);
+        }
+
+        function updateTime() {
+            if (!videoPlayer) return;
+
+            const current = formatTime(videoPlayer.currentTime);
+            const duration = formatTime(videoPlayer.duration || 0);
+            document.getElementById('currentTime').textContent = `${current} / ${duration}`;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        async function exportEvents() {
+            if (!currentStreamId || taggedEvents.length === 0) {
+                alert('No events to export');
+                return;
+            }
+
+            window.location.href = `/Analysis/ExportEvents?streamId=${currentStreamId}`;
+        }
+
+        function goBack() {
+            window.location.href = '/Analysis/TagVideo';
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                playPause();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                skipBackward();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                skipForward();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+﻿@model List<BeyondSportsNamibia.Models.ViewModels.SubStatsViewModel>
+
+<h2>Assessment Scoring</h2>
+
+<form asp-action="SubmitAssessmentScores" method="post">
+    @* Hidden field to pass all assessment IDs *@
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        <input type="hidden" name="assessmentIds[@i]" value="@Model[i].AssessmentId" />
+    }
+
+    @foreach (var assessment in Model)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>@assessment.PlayerName - @assessment.PlayerPosition</h4>
+                <p>Team: @assessment.TeamName | Date: @assessment.AssessmentDate.ToShortDateString()</p>
+                <p>Type: @assessment.AssessmentType | Season: @assessment.SeasonYear</p>
+            </div>
+
+            <div class="card-body">
+                <h5>Selector Scores (1-5 each category)</h5>
+
+                @* Loop through each selector *@
+                @for (int s = 1; s <= assessment.NumberOfSelectors; s++)
+                {
+                    <div class="selector-section mb-3">
+                        <h6>Selector @s</h6>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label>Fitness</label>
+                                <input type="number" name="selectorScores[@assessment.AssessmentId][@s].FitnessScore"
+                                       class="form-control" min="0" max="5" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Skills</label>
+                                <input type="number" name="selectorScores[@assessment.AssessmentId][@s].SkillsScore"
+                                       class="form-control" min="0" max="5" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Game Intelligence</label>
+                                <input type="number" name="selectorScores[@assessment.AssessmentId][@s].GameIntelligenceScore"
+                                       class="form-control" min="0" max="5" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Attitude</label>
+                                <input type="number" name="selectorScores[@assessment.AssessmentId][@s].AttitudeScore"
+                                       class="form-control" min="0" max="5" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Potential</label>
+                                <input type="number" name="selectorScores[@assessment.AssessmentId][@s].PotentialScore"
+                                       class="form-control" min="0" max="5" step="0.1" required />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @* Head Coach Section *@
+                @if (assessment.HasHeadCoach)
+                {
+                    <div class="head-coach-section mt-4">
+                        <h5>Head Coach Score (0-15 each category)</h5>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label>Fitness</label>
+                                <input type="number" name="headCoachScores[@assessment.AssessmentId].FitnessScore"
+                                       class="form-control" min="0" max="15" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Skills</label>
+                                <input type="number" name="headCoachScores[@assessment.AssessmentId].SkillsScore"
+                                       class="form-control" min="0" max="15" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Game Intelligence</label>
+                                <input type="number" name="headCoachScores[@assessment.AssessmentId].GameIntelligenceScore"
+                                       class="form-control" min="0" max="15" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Attitude</label>
+                                <input type="number" name="headCoachScores[@assessment.AssessmentId].AttitudeScore"
+                                       class="form-control" min="0" max="15" step="0.1" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label>Potential</label>
+                                <input type="number" name="headCoachScores[@assessment.AssessmentId].PotentialScore"
+                                       class="form-control" min="0" max="15" step="0.1" required />
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <label>Comments</label>
+                            <textarea name="headCoachScores[@assessment.AssessmentId].Comments"
+                              class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(assessment.Notes))
+                {
+                    <div class="mt-3">
+                        <strong>Notes:</strong> @assessment.Notes
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Submit All Scores</button>
+        <a asp-action="Index" class="btn btn-secondary btn-lg">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,209 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model LeagueViewModel
+
+@{
+    ViewData["Title"] = "League Details";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>@Model.LeagueName - @Model.Season</h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+            <a asp-action="AddTeam" asp-route-id="@Model.Id" class="btn btn-success">Add Team</a>
+            <a asp-action="GenerateSchedule" asp-route-id="@Model.Id" class="btn btn-primary">Generate Schedule</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>League Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Division:</dt>
+                        <dd class="col-sm-9">@Model.Division</dd>
+
+                        <dt class="col-sm-3">Season:</dt>
+                        <dd class="col-sm-9">@Model.Season</dd>
+
+                        <dt class="col-sm-3">Status:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge badge-@(Model.Status == "Active" ? "success" : Model.Status == "Upcoming" ? "info" : "secondary")">
+                                @Model.Status
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-3">Start Date:</dt>
+                        <dd class="col-sm-9">@Model.StartDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-3">End Date:</dt>
+                        <dd class="col-sm-9">@Model.EndDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-3">Description:</dt>
+                        <dd class="col-sm-9">@Model.Description</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>Teams (@Model.Teams.Count)</h5>
+                    <a asp-action="AddTeam" asp-route-id="@Model.Id" class="btn btn-sm btn-success">Add Team</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Team Name</th>
+                                    <th>Age Group</th>
+                                    <th>Division</th>
+                                    <th>Coach</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var team in Model.Teams)
+                                {
+                                    <tr>
+                                        <td>@team.TeamName</td>
+                                        <td>@team.AgeGroup</td>
+                                        <td>@team.Division</td>
+                                        <td>@team.CoachName</td>
+                                        <td>
+                                            <form asp-action="RemoveTeam" method="post" style="display:inline">
+                                                <input type="hidden" name="leagueId" value="@Model.Id" />
+                                                <input type="hidden" name="teamId" value="@team.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Are you sure you want to remove this team?')">
+                                                    Remove
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a asp-action="Standings" asp-route-id="@Model.Id" class="list-group-item list-group-item-action">
+                            <i class="fas fa-trophy mr-2"></i>View Standings
+                        </a>
+                        <a asp-action="Schedule" asp-route-id="@Model.Id" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt mr-2"></i>View Schedule
+                        </a>
+                        <a asp-action="AddTeam" asp-route-id="@Model.Id" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus mr-2"></i>Add Team
+                        </a>
+                        <a asp-action="GenerateSchedule" asp-route-id="@Model.Id" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-plus mr-2"></i>Generate Schedule
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>League Standings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Team</th>
+                                    <th>Pts</th>
+                                    <th>P</th>
+                                    <th>W</th>
+                                    <th>D</th>
+                                    <th>L</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var standing in Model.Standings)
+                                {
+                                    <tr>
+                                        <td>@standing.Position</td>
+                                        <td>@standing.TeamName</td>
+                                        <td><strong>@standing.Points</strong></td>
+                                        <td>@standing.MatchesPlayed</td>
+                                        <td>@standing.Wins</td>
+                                        <td>@standing.Draws</td>
+                                        <td>@standing.Losses</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <a asp-action="Standings" asp-route-id="@Model.Id" class="btn btn-sm btn-block btn-outline-primary">Full Standings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Recent Matches</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Match</th>
+                            <th>Score</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var match in ViewBag.Matches)
+                        {
+                            <tr>
+                                <td>@match.MatchDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@match.HomeTeam vs @match.AwayTeam</td>
+                                <td>
+                                    @if (match.Status == "Completed")
+                                    {
+                                        <span class="badge badge-light">@match.HomeScore - @match.AwayScore</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">VS</span>
+                                    }
+                                </td>
+                                <td>@match.Venue</td>
+                                <td>
+                                    <span class="badge badge-@(match.Status == "Completed" ? "success" : match.Status == "InProgress" ? "warning" : "info")">
+                                        @match.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-controller="Matches" asp-action="Details"
+                                       asp-route-id="@match.Id" asp-route-type="@match.MatchType"
+                                       class="btn btn-sm btn-info">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

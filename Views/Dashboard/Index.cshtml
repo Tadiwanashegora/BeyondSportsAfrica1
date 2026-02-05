@@ -1,0 +1,401 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@using BeyondSportsNamibia.ViewModels
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Dashboard</h1>
+        <div class="text-muted">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Players
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalPlayers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Active Teams
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalTeams</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tshirt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Active Leagues
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ActiveLeagues</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Active Injuries
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ActiveInjuries</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-injured fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Tables -->
+    <div class="row">
+        <!-- Upcoming Matches -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Upcoming Matches</h6>
+                    <a asp-controller="Matches" asp-action="Index" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Match</th>
+                                    <th>Competition</th>
+                                    <th>Venue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var match in Model.UpcomingMatchesList)
+                                {
+                                    <tr>
+                                        <td>@match.MatchDate.ToString("dd/MM HH:mm")</td>
+                                        <td>
+                                            <strong>@match.HomeTeam</strong> vs <strong>@match.AwayTeam</strong>
+                                        </td>
+                                        <td>
+                                            @if (match.MatchType == "League")
+                                            {
+                                                <span class="badge badge-primary">@match.LeagueName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-info">@match.TournamentName</span>
+                                            }
+                                        </td>
+                                        <td>@match.Venue</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Scorers -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-success">Top Scorers</h6>
+                    <a asp-controller="Stats" asp-action="TopScorers" class="btn btn-sm btn-success">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Team</th>
+                                    <th>Goals</th>
+                                    <th>Assists</th>
+                                    <th>GPG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var scorer in Model.TopScorers)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Players" asp-action="Details" asp-route-id="@scorer.PlayerId">
+                                                @scorer.PlayerName
+                                            </a>
+                                        </td>
+                                        <td>@scorer.TeamName</td>
+                                        <td><strong>@scorer.Goals</strong></td>
+                                        <td>@scorer.Assists</td>
+                                        <td>@scorer.GoalsPerGame.ToString("F2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row">
+        <!-- Recent Injuries -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-warning">Recent Injuries</h6>
+                    <a asp-controller="Injuries" asp-action="Index" class="btn btn-sm btn-warning">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Injury</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var injury in Model.RecentInjuries)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Players" asp-action="Details" asp-route-id="@injury.PlayerId">
+                                                @injury.PlayerName
+                                            </a>
+                                        </td>
+                                        <td>@injury.InjuryType</td>
+                                        <td>@injury.InjuryDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <span class="badge badge-@(injury.RecoveryStatus == "Active" ? "danger" : injury.RecoveryStatus == "Recovering" ? "warning" : "success")">
+                                                @injury.RecoveryStatus
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Overview -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">Attendance Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center mb-4">
+                                <div class="h2 text-primary">@Model.AttendanceOverview.TotalEventsThisMonth</div>
+                                <div class="text-muted">Events This Month</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="h2 text-success">@Model.AttendanceOverview.TotalAttendeesThisMonth</div>
+                                <div class="text-muted">Total Attendees</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Match Attendance</span>
+                                    <span>@Model.AttendanceOverview.MatchAttendanceRate.ToString("F1")%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success"
+                                         role="progressbar"
+                                         style="width: @Model.AttendanceOverview.MatchAttendanceRate%"
+                                         aria-valuenow="@Model.AttendanceOverview.MatchAttendanceRate"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Training Attendance</span>
+                                    <span>@Model.AttendanceOverview.TrainingAttendanceRate.ToString("F1")%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info"
+                                         role="progressbar"
+                                         style="width: @Model.AttendanceOverview.TrainingAttendanceRate%"
+                                         aria-valuenow="@Model.AttendanceOverview.TrainingAttendanceRate"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Attendance Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Attendance Trends (Last 6 Months)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="attendanceChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Injury Stats -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">Injury Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4">
+                        <canvas id="injuryChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Attendance Chart
+            fetch('@Url.Action("GetAttendanceData", "Dashboard")?months=6')
+                .then(response => response.json())
+                .then(data => {
+                    var ctx = document.getElementById('attendanceChart').getContext('2d');
+                    var chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.period),
+                            datasets: [{
+                                label: 'Average Attendance',
+                                data: data.map(d => d.averageAttendance),
+                                borderColor: '#4e73df',
+                                backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                                pointBackgroundColor: '#4e73df',
+                                pointBorderColor: '#4e73df',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: '#4e73df',
+                                pointRadius: 3,
+                                pointHoverRadius: 5,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                });
+
+            // Injury Chart
+            fetch('@Url.Action("GetInjuryStats", "Dashboard")')
+                .then(response => response.json())
+                .then(data => {
+                    var ctx = document.getElementById('injuryChart').getContext('2d');
+                    var chart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.map(d => d.injuryType),
+                            datasets: [{
+                                data: data.map(d => d.count),
+                                backgroundColor: [
+                                    '#e74c3c', '#3498db', '#2ecc71', '#f39c12',
+                                    '#9b59b6', '#1abc9c', '#34495e', '#7f8c8d'
+                                ],
+                                hoverBackgroundColor: [
+                                    '#e74c3c', '#3498db', '#2ecc71', '#f39c12',
+                                    '#9b59b6', '#1abc9c', '#34495e', '#7f8c8d'
+                                ],
+                                hoverBorderColor: "rgba(234, 236, 244, 1)",
+                            }]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: {
+                                        usePointStyle: true,
+                                        padding: 20
+                                    }
+                                }
+                            },
+                            cutout: '70%'
+                        }
+                    });
+                });
+        });
+    </script>
+}

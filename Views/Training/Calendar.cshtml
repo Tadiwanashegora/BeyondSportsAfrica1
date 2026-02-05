@@ -1,0 +1,162 @@
+﻿@model List<TrainingSession>
+
+@{
+    ViewData["Title"] = "Training Calendar";
+    var currentMonth = ViewBag.CurrentMonth as DateTime? ?? DateTime.Now;
+    var previousMonth = ViewBag.PreviousMonth as DateTime? ?? DateTime.Now.AddMonths(-1);
+    var nextMonth = ViewBag.NextMonth as DateTime? ?? DateTime.Now.AddMonths(1);
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Training Calendar</h1>
+        <div>
+            <a asp-action="Create" class="btn btn-primary">Create Training Session</a>
+            <a asp-action="Sessions" class="btn btn-secondary">View All Sessions</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">@currentMonth.ToString("MMMM yyyy")</h5>
+                <div>
+                    <a asp-action="Calendar" asp-route-month="@previousMonth.ToString("yyyy-MM-dd")"
+                       class="btn btn-sm btn-outline-primary">Previous</a>
+                    <a asp-action="Calendar" asp-route-month="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       class="btn btn-sm btn-outline-secondary mx-2">Current</a>
+                    <a asp-action="Calendar" asp-route-month="@nextMonth.ToString("yyyy-MM-dd")"
+                       class="btn btn-sm btn-outline-primary">Next</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="trainingCalendar"></div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Training Sessions for @currentMonth.ToString("MMMM yyyy")</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Team</th>
+                                        <th>Session Type</th>
+                                        <th>Duration</th>
+                                        <th>Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var session in Model)
+                                    {
+                                        <tr>
+                                            <td>@session.SessionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@session.Team?.TeamName</td>
+                                            <td>
+                                                <span class="badge" style="background-color: @GetSessionTypeColor(session.SessionType); color: white;">
+                                                    @session.SessionType
+                                                </span>
+                                            </td>
+                                            <td>@session.DurationMinutes mins</td>
+                                            <td>@session.Location</td>
+                                            <td>
+                                                <a asp-action="Details" asp-route-id="@session.Id" class="btn btn-sm btn-info">Details</a>
+                                                <a asp-action="Attendance" asp-route-id="@session.Id" class="btn btn-sm btn-warning">Attendance</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No training sessions scheduled for this month.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Session Types</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #e74c3c; color: white; display: inline-block; width: 20px; height: 20px;">&nbsp;</span>
+                        <span class="ml-2">Fitness</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #3498db; color: white; display: inline-block; width: 20px; height: 20px;">&nbsp;</span>
+                        <span class="ml-2">Technical</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #2ecc71; color: white; display: inline-block; width: 20px; height: 20px;">&nbsp;</span>
+                        <span class="ml-2">Tactical</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #f39c12; color: white; display: inline-block; width: 20px; height: 20px;">&nbsp;</span>
+                        <span class="ml-2">Strength & Conditioning</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge" style="background-color: #9b59b6; color: white; display: inline-block; width: 20px; height: 20px;">&nbsp;</span>
+                        <span class="ml-2">Recovery</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('trainingCalendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                initialDate: '@currentMonth.ToString("yyyy-MM-dd")',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: '@Url.Action("GetTrainingCalendarEvents", "Training")',
+                eventClick: function(info) {
+                    window.location.href = info.event.url;
+                }
+            });
+            calendar.render();
+        });
+    </script>
+}
+
+@functions {
+    private string GetSessionTypeColor(string sessionType)
+    {
+        return sessionType switch
+        {
+            "Fitness" => "#e74c3c",
+            "Technical" => "#3498db",
+            "Tactical" => "#2ecc71",
+            "Strength" => "#f39c12",
+            "Recovery" => "#9b59b6",
+            "Match Preparation" => "#1abc9c",
+            _ => "#95a5a6"
+        };
+    }
+}

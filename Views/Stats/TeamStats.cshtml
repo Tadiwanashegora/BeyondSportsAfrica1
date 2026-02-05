@@ -1,0 +1,444 @@
+﻿@{
+    ViewData["Title"] = "Team Statistics";
+}
+
+<h1>Team Statistics</h1>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="TeamStats" method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <select name="leagueId" class="form-control" id="leagueSelect">
+                            <option value="">Select League</option>
+                            @foreach (var league in ViewBag.Leagues as List<SelectListItem>)
+                            {
+                                <option value="@league.Value">@league.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="tournamentId" class="form-control" id="tournamentSelect">
+                            <option value="">Select Tournament</option>
+                            @foreach (var tournament in ViewBag.Tournaments as List<SelectListItem>)
+                            {
+                                <option value="@tournament.Value">@tournament.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">View Stats</button>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <a asp-action="GetTeamStatsChart" class="btn btn-success d-none" id="btnViewChart">View Chart</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.StatsType == "League" || ViewBag.StatsType == "Tournament")
+{
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        @ViewBag.CompetitionName
+                        <span class="badge bg-light text-dark float-end">@ViewBag.StatsType</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalMatches">0</div>
+                                <div class="stat-label">Total Matches</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="completedMatches">0</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalGoals">0</div>
+                                <div class="stat-label">Total Goals</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="avgGoals">0.00</div>
+                                <div class="stat-label">Avg Goals/Match</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Click on a team name to view detailed team statistics and performance charts.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Team Statistics</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.Teams != null)
+                {
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p class="text-muted">Select a team from the dropdown to view their statistics, or select a league/tournament above.</p>
+                            <select class="form-control" id="teamSelect">
+                                <option value="">Select a Team</option>
+                                @foreach (var team in ViewBag.Teams as List<SelectListItem>)
+                                {
+                                    <option value="@team.Value">@team.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="teamStatsContainer" class="mt-4" style="display: none;">
+                        <!-- Team stats will be loaded here -->
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No teams available. Please create teams first.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Charts Container -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Performance Charts</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <canvas id="performanceChart" height="300"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <canvas id="goalsChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const leagueSelect = document.getElementById('leagueSelect');
+            const tournamentSelect = document.getElementById('tournamentSelect');
+            const teamSelect = document.getElementById('teamSelect');
+            const btnViewChart = document.getElementById('btnViewChart');
+            const teamStatsContainer = document.getElementById('teamStatsContainer');
+
+            // Make league and tournament selects mutually exclusive
+            leagueSelect.addEventListener('change', function() {
+                if (this.value) {
+                    tournamentSelect.value = '';
+                    updateViewChartButton(this.value, 'league');
+                } else {
+                    btnViewChart.classList.add('d-none');
+                }
+            });
+
+            tournamentSelect.addEventListener('change', function() {
+                if (this.value) {
+                    leagueSelect.value = '';
+                    updateViewChartButton(this.value, 'tournament');
+                } else {
+                    btnViewChart.classList.add('d-none');
+                }
+            });
+
+            // Team select change
+            teamSelect.addEventListener('change', function() {
+                const teamId = this.value;
+                if (teamId) {
+                    loadTeamStats(teamId);
+                } else {
+                    teamStatsContainer.style.display = 'none';
+                }
+            });
+
+            // Load competition stats if ID is present in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const leagueId = urlParams.get('leagueId');
+            const tournamentId = urlParams.get('tournamentId');
+
+            if (leagueId) {
+                leagueSelect.value = leagueId;
+                updateViewChartButton(leagueId, 'league');
+                loadCompetitionStats(leagueId, 'league');
+            } else if (tournamentId) {
+                tournamentSelect.value = tournamentId;
+                updateViewChartButton(tournamentId, 'tournament');
+                loadCompetitionStats(tournamentId, 'tournament');
+            }
+
+            // Initialize charts
+            initializeCharts();
+
+            function updateViewChartButton(id, type) {
+                btnViewChart.href = `@Url.Action("GetTeamStatsChart", "Stats")?${type}Id=${id}&season=@DateTime.Now.Year`;
+                btnViewChart.classList.remove('d-none');
+            }
+
+            function loadCompetitionStats(id, type) {
+                fetch(`@Url.Action("GetLeagueStats", "Leagues")?id=${id}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('totalMatches').textContent = data.totalMatches;
+                        document.getElementById('completedMatches').textContent = data.completedMatches;
+                        document.getElementById('totalGoals').textContent = data.totalGoals;
+                        document.getElementById('avgGoals').textContent = data.averageGoalsPerMatch.toFixed(2);
+
+                        // Update charts with competition data
+                        updateChartsWithCompetitionData(data);
+                    })
+                    .catch(error => {
+                        console.error('Error loading competition stats:', error);
+                    });
+            }
+
+            function loadTeamStats(teamId) {
+                fetch(`@Url.Action("GetTeamStatsChart", "Stats")?teamId=${teamId}&season=@DateTime.Now.Year`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Display team stats
+                        teamStatsContainer.innerHTML = `
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0">Team Performance</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="stat-card">
+                                                <div class="stat-number">${data.matches.length}</div>
+                                                <div class="stat-label">Recent Matches</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="stat-card">
+                                                <div class="stat-number">
+                                                    ${data.goalsFor.reduce((a, b) => a + b, 0)}
+                                                </div>
+                                                <div class="stat-label">Goals For</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="stat-card">
+                                                <div class="stat-number">
+                                                    ${data.goalsAgainst.reduce((a, b) => a + b, 0)}
+                                                </div>
+                                                <div class="stat-label">Goals Against</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="stat-card">
+                                                <div class="stat-number">
+                                                    ${calculateWinRate(data.goalsFor, data.goalsAgainst)}
+                                                </div>
+                                                <div class="stat-label">Win Rate</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        teamStatsContainer.style.display = 'block';
+
+                        // Update charts with team data
+                        updateChartsWithTeamData(data);
+                    })
+                    .catch(error => {
+                        console.error('Error loading team stats:', error);
+                        teamStatsContainer.innerHTML = `
+                            <div class="alert alert-danger">
+                                Error loading team statistics. Please try again.
+                            </div>
+                        `;
+                        teamStatsContainer.style.display = 'block';
+                    });
+            }
+
+            function calculateWinRate(goalsFor, goalsAgainst) {
+                let wins = 0;
+                for (let i = 0; i < goalsFor.length; i++) {
+                    if (goalsFor[i] > goalsAgainst[i]) wins++;
+                }
+                return goalsFor.length > 0 ? ((wins / goalsFor.length) * 100).toFixed(1) + '%' : '0%';
+            }
+
+            function initializeCharts() {
+                // Performance Chart
+                const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+                window.performanceChart = new Chart(performanceCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Wins', 'Goals For', 'Goals Against', 'Clean Sheets', 'Home Form', 'Away Form'],
+                        datasets: [{
+                            label: 'Team Performance',
+                            data: [65, 59, 80, 81, 56, 55],
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+
+                // Goals Chart
+                const goalsCtx = document.getElementById('goalsChart').getContext('2d');
+                window.goalsChart = new Chart(goalsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Match 1', 'Match 2', 'Match 3', 'Match 4', 'Match 5', 'Match 6', 'Match 7', 'Match 8', 'Match 9', 'Match 10'],
+                        datasets: [{
+                            label: 'Goals For',
+                            data: [2, 3, 1, 4, 2, 3, 2, 1, 3, 2],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.1,
+                            fill: true
+                        }, {
+                            label: 'Goals Against',
+                            data: [1, 2, 2, 1, 3, 1, 2, 2, 1, 3],
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.1,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Goals'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateChartsWithCompetitionData(data) {
+                // Update performance chart with competition data
+                window.performanceChart.data.datasets[0].data = [
+                    (data.completedMatches > 0 ? (data.completedMatches / data.totalMatches * 100) : 0),
+                    data.totalGoals,
+                    data.totalGoals * 0.8, // Estimated goals against
+                    30, // Estimated clean sheets percentage
+                    60, // Estimated home form
+                    40  // Estimated away form
+                ];
+                window.performanceChart.update();
+            }
+
+            function updateChartsWithTeamData(data) {
+                // Update goals chart with team data
+                window.goalsChart.data.labels = data.matches;
+                window.goalsChart.data.datasets[0].data = data.goalsFor;
+                window.goalsChart.data.datasets[1].data = data.goalsAgainst;
+                window.goalsChart.update();
+
+                // Update performance chart with team data
+                const avgGoalsFor = data.goalsFor.reduce((a, b) => a + b, 0) / data.goalsFor.length;
+                const avgGoalsAgainst = data.goalsAgainst.reduce((a, b) => a + b, 0) / data.goalsAgainst.length;
+                const winRate = calculateWinRate(data.goalsFor, data.goalsAgainst);
+
+                window.performanceChart.data.datasets[0].data = [
+                    parseFloat(winRate),
+                    avgGoalsFor * 10, // Scaled for radar chart
+                    avgGoalsAgainst * 10, // Scaled for radar chart
+                    data.goalsAgainst.filter(g => g === 0).length / data.goalsAgainst.length * 100, // Clean sheet percentage
+                    65, // Placeholder for home form
+                    55  // Placeholder for away form
+                ];
+                window.performanceChart.update();
+            }
+        });
+    </script>
+}
+
+<style>
+    .stat-card {
+        padding: 20px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #343a40;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table th {
+        background: #343a40;
+        color: white;
+        border: none;
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(0,0,0,.02);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,0,0,.075);
+    }
+</style>

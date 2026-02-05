@@ -1,0 +1,706 @@
+﻿@using BeyondSportsNamibia.Controllers
+@model MatchDetailsViewModel
+
+@{
+    ViewData["Title"] = "Live Match";
+    var matchType = ViewBag.MatchType as string;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Live Match</h1>
+                <div>
+                    <span class="badge bg-danger">LIVE</span>
+                    <a asp-action="Details" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                       class="btn btn-secondary">Exit Live Mode</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Live Match Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col-md-5 text-end">
+                            <h2>@Model.HomeTeam</h2>
+                            <div class="team-logo-placeholder">
+                                <i class="fas fa-shield-alt fa-3x"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="score-display">
+                                <h1>
+                                    <span class="home-score @(Model.HomeScore > Model.AwayScore ? "text-success" : "")">
+                                        @(Model.HomeScore ?? 0)
+                                    </span>
+                                    <span class="score-separator">-</span>
+                                    <span class="away-score @(Model.AwayScore > Model.HomeScore ? "text-success" : "")">
+                                        @(Model.AwayScore ?? 0)
+                                    </span>
+                                </h1>
+                            </div>
+                            <div class="match-info">
+                                <div class="match-minute">
+                                    <span class="badge bg-warning" id="matchMinute">45'</span>
+                                </div>
+                                <div class="match-status">
+                                    <span class="badge bg-danger">IN PROGRESS</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-start">
+                            <h2>@Model.AwayTeam</h2>
+                            <div class="team-logo-placeholder">
+                                <i class="fas fa-shield-alt fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Live Events Panel -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-broadcast-tower"></i> Live Events
+                        <small class="float-end" id="matchClock">--:--</small>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="liveEvents" class="live-events-container">
+                        <!-- Events will be dynamically added here -->
+                        @foreach (var evt in Model.MatchEvents.OrderByDescending(e => e.MinuteOfEvent))
+                        {
+                            <div class="live-event @(evt.EventType == "Goal" ? "goal-event" : "")">
+                                <div class="event-time">@evt.MinuteOfEvent'</div>
+                                <div class="event-content">
+                                    @if (evt.EventType == "Goal")
+                                    {
+                                        <span class="badge bg-success">GOAL!</span>
+                                        <strong>@evt.PlayerName</strong>
+                                        @if (!string.IsNullOrEmpty(evt.AssistedByPlayerName))
+                                        {
+                                            <span class="text-muted">(assist: @evt.AssistedByPlayerName)</span>
+                                        }
+                                        <small class="text-muted">@evt.TeamName</small>
+                                    }
+                                    else if (evt.EventType == "Yellow Card")
+                                    {
+                                        <span class="badge bg-warning">Yellow Card</span>
+                                        <strong>@evt.PlayerName</strong>
+                                        <small class="text-muted">@evt.TeamName</small>
+                                    }
+                                    else if (evt.EventType == "Red Card")
+                                    {
+                                        <span class="badge bg-danger">Red Card</span>
+                                        <strong>@evt.PlayerName</strong>
+                                        <small class="text-muted">@evt.TeamName</small>
+                                    }
+                                    else if (evt.EventType == "Substitution")
+                                    {
+                                        <span class="badge bg-info">Substitution</span>
+                                        <strong>@evt.PlayerName</strong>
+                                        <small class="text-muted">@evt.TeamName</small>
+                                    }
+                                    @if (!string.IsNullOrEmpty(evt.Notes))
+                                    {
+                                        <div class="text-muted small">@evt.Notes</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Placeholder for new events -->
+                        <div id="newEventsPlaceholder"></div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Add Event Form -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h6>Add New Event</h6>
+                            <form id="addEventForm" class="row g-3">
+                                <input type="hidden" id="matchId" value="@Model.Id" />
+                                <input type="hidden" id="matchType" value="@matchType" />
+
+                                <div class="col-md-3">
+                                    <select id="eventType" class="form-control">
+                                        <option value="Goal">Goal</option>
+                                        <option value="Yellow Card">Yellow Card</option>
+                                        <option value="Red Card">Red Card</option>
+                                        <option value="Substitution">Substitution</option>
+                                        <option value="Injury">Injury</option>
+                                        <option value="Corner">Corner</option>
+                                        <option value="Free Kick">Free Kick</option>
+                                        <option value="Penalty">Penalty</option>
+                                        <option value="Offside">Offside</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select id="teamId" class="form-control">
+                                        <option value="@Model.HomeTeamId">@Model.HomeTeam</option>
+                                        <option value="@Model.AwayTeamId">@Model.AwayTeam</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select id="playerId" class="form-control" data-team="@Model.HomeTeamId">
+                                        <!-- Players will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select id="assistedByPlayerId" class="form-control" style="display: none;">
+                                        <option value="">No Assist</option>
+                                        <!-- Players will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" id="minuteOfEvent" class="form-control" placeholder="Minute" min="1" max="120" />
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="notes" class="form-control" placeholder="Notes (optional)" />
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-plus"></i> Add
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Panel -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Live Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h3 id="homePossession">55%</h3>
+                                <small class="text-muted">Possession</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h3 id="homeShots">8</h3>
+                                <small class="text-muted">Shots</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h3 id="homeCorners">4</h3>
+                                <small class="text-muted">Corners</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <h3 id="homeFouls">12</h3>
+                                <small class="text-muted">Fouls</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 20px;">
+                        <div class="progress-bar bg-primary" id="possessionBar" style="width: 55%">@Model.HomeTeam 55%</div>
+                        <div class="progress-bar bg-success" style="width: 45%">@Model.AwayTeam 45%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Match Controls</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group-vertical w-100" role="group">
+                        <button type="button" id="btnStartMatch" class="btn btn-success mb-2">
+                            <i class="fas fa-play"></i> Start Match
+                        </button>
+                        <button type="button" id="btnPauseMatch" class="btn btn-warning mb-2">
+                            <i class="fas fa-pause"></i> Pause Match
+                        </button>
+                        <button type="button" id="btnEndMatch" class="btn btn-danger mb-2">
+                            <i class="fas fa-stop"></i> End Match
+                        </button>
+                        <a asp-action="UpdateScore" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                           class="btn btn-info mb-2">
+                            <i class="fas fa-edit"></i> Update Score
+                        </a>
+                        <a asp-action="StatsEntry" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                           class="btn btn-primary">
+                            <i class="fas fa-chart-bar"></i> Enter Statistics
+                        </a>
+                    </div>
+
+                    <hr />
+
+                    <div class="match-timer">
+                        <h4 class="text-center">Match Time</h4>
+                        <div class="text-center">
+                            <h1 id="timerDisplay">00:00</h1>
+                        </div>
+                        <div class="text-center">
+                            <button type="button" id="btnResetTimer" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-redo"></i> Reset Timer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Stat</th>
+                                <th class="text-end">@Model.HomeTeam</th>
+                                <th class="text-end">@Model.AwayTeam</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Goals</td>
+                                <td class="text-end"><strong>@(Model.HomeScore ?? 0)</strong></td>
+                                <td class="text-end"><strong>@(Model.AwayScore ?? 0)</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Shots on Target</td>
+                                <td class="text-end" id="homeShotsOnTarget">4</td>
+                                <td class="text-end" id="awayShotsOnTarget">3</td>
+                            </tr>
+                            <tr>
+                                <td>Fouls</td>
+                                <td class="text-end" id="homeFoulsCount">12</td>
+                                <td class="text-end" id="awayFoulsCount">10</td>
+                            </tr>
+                            <tr>
+                                <td>Corners</td>
+                                <td class="text-end" id="homeCornersCount">4</td>
+                                <td class="text-end" id="awayCornersCount">2</td>
+                            </tr>
+                            <tr>
+                                <td>Yellow Cards</td>
+                                <td class="text-end" id="homeYellowCards">2</td>
+                                <td class="text-end" id="awayYellowCards">1</td>
+                            </tr>
+                            <tr>
+                                <td>Red Cards</td>
+                                <td class="text-end" id="homeRedCards">0</td>
+                                <td class="text-end" id="awayRedCards">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="notification" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">Live Match Update</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastMessage">
+            <!-- Message will be inserted here -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const matchId = @Model.Id;
+            const matchType = '@matchType';
+            let matchTimer = 0; // in seconds
+            let timerInterval;
+            let isMatchRunning = false;
+            const liveToast = new bootstrap.Toast(document.getElementById('liveToast'));
+
+            // Initialize player dropdowns
+            initializePlayerDropdowns();
+
+            // Event type change handler
+            document.getElementById('eventType').addEventListener('change', function() {
+                const eventType = this.value;
+                const assistDropdown = document.getElementById('assistedByPlayerId');
+
+                if (eventType === 'Goal') {
+                    assistDropdown.style.display = 'block';
+                } else {
+                    assistDropdown.style.display = 'none';
+                }
+            });
+
+            // Team change handler
+            document.getElementById('teamId').addEventListener('change', function() {
+                const teamId = this.value;
+                updatePlayerDropdown(teamId);
+            });
+
+            // Add event form submission
+            document.getElementById('addEventForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const eventData = {
+                    playerId: parseInt(document.getElementById('playerId').value),
+                    teamId: parseInt(document.getElementById('teamId').value),
+                    eventType: document.getElementById('eventType').value,
+                    minuteOfEvent: parseInt(document.getElementById('minuteOfEvent').value) || Math.floor(matchTimer / 60),
+                    assistedByPlayerId: document.getElementById('assistedByPlayerId').value ?
+                                        parseInt(document.getElementById('assistedByPlayerId').value) : null,
+                    notes: document.getElementById('notes').value
+                };
+
+                // Add match reference
+                if (matchType === 'League') {
+                    eventData.leagueMatchId = matchId;
+                } else if (matchType === 'Tournament') {
+                    eventData.tournamentMatchId = matchId;
+                }
+
+                fetch('@Url.Action("AddEvent", "Matches")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(eventData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Add event to live feed
+                        addLiveEvent(eventData);
+                        showNotification('Event added successfully!', 'success');
+
+                        // Clear form
+                        document.getElementById('minuteOfEvent').value = '';
+                        document.getElementById('notes').value = '';
+
+                        // If it's a goal, update score
+                        if (eventData.eventType === 'Goal') {
+                            updateLiveScore(eventData.teamId);
+                        }
+                    } else {
+                        showNotification('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showNotification('Error adding event: ' + error.message, 'error');
+                });
+            });
+
+            // Timer controls
+            document.getElementById('btnStartMatch').addEventListener('click', function() {
+                if (!isMatchRunning) {
+                    startTimer();
+                    isMatchRunning = true;
+                    showNotification('Match started!', 'info');
+                }
+            });
+
+            document.getElementById('btnPauseMatch').addEventListener('click', function() {
+                if (isMatchRunning) {
+                    pauseTimer();
+                    isMatchRunning = false;
+                    showNotification('Match paused.', 'warning');
+                }
+            });
+
+            document.getElementById('btnEndMatch').addEventListener('click', function() {
+                if (confirm('Are you sure you want to end the match? This will mark it as completed.')) {
+                    pauseTimer();
+                    isMatchRunning = false;
+
+                    // Update match status to completed
+                    fetch(`@Url.Action("UpdateScore", "Matches")/${matchId}?type=${matchType}&homeScore=${@(Model.HomeScore ?? 0)}&awayScore=${@(Model.AwayScore ?? 0)}&status=Completed`, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            showNotification('Match ended and marked as completed!', 'success');
+                            setTimeout(() => {
+                                window.location.href = '@Url.Action("Details", "Matches", new { id = Model.Id, type = matchType })';
+                            }, 2000);
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('btnResetTimer').addEventListener('click', function() {
+                matchTimer = 0;
+                updateTimerDisplay();
+            });
+
+            // Timer functions
+            function startTimer() {
+                timerInterval = setInterval(function() {
+                    matchTimer++;
+                    updateTimerDisplay();
+
+                    // Update match minute badge every minute
+                    if (matchTimer % 60 === 0) {
+                        document.getElementById('matchMinute').textContent = (matchTimer / 60) + "'";
+                    }
+                }, 1000); // Update every second
+            }
+
+            function pauseTimer() {
+                clearInterval(timerInterval);
+            }
+
+            function updateTimerDisplay() {
+                const minutes = Math.floor(matchTimer / 60);
+                const seconds = matchTimer % 60;
+                const display = minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+                document.getElementById('timerDisplay').textContent = display;
+                document.getElementById('matchClock').textContent = display;
+            }
+
+            // Helper functions
+            function initializePlayerDropdowns() {
+                // This would typically fetch players from the server
+                // For now, we'll create dummy options
+                const playerDropdown = document.getElementById('playerId');
+                playerDropdown.innerHTML = '<option value="">Select Player</option>';
+
+                // Add some sample players
+                const players = [
+                    { id: 1, name: 'Player 1', teamId: @Model.HomeTeamId },
+                    { id: 2, name: 'Player 2', teamId: @Model.HomeTeamId },
+                    { id: 3, name: 'Player 3', teamId: @Model.HomeTeamId }
+                ];
+
+                players.forEach(player => {
+                    const option = document.createElement('option');
+                    option.value = player.id;
+                    option.textContent = player.name;
+                    option.dataset.team = player.teamId;
+                    playerDropdown.appendChild(option);
+                });
+            }
+
+            function updatePlayerDropdown(teamId) {
+                const playerDropdown = document.getElementById('playerId');
+                const assistDropdown = document.getElementById('assistedByPlayerId');
+
+                // Filter players by team
+                Array.from(playerDropdown.options).forEach(option => {
+                    if (option.value === '') return;
+                    option.style.display = option.dataset.team == teamId ? 'block' : 'none';
+                });
+
+                // Update assist dropdown
+                assistDropdown.innerHTML = '<option value="">No Assist</option>';
+                Array.from(playerDropdown.options).forEach(option => {
+                    if (option.value !== '' && option.dataset.team == teamId) {
+                        const assistOption = option.cloneNode(true);
+                        assistDropdown.appendChild(assistOption);
+                    }
+                });
+
+                // Select first available player
+                playerDropdown.value = Array.from(playerDropdown.options).find(opt => opt.style.display !== 'none' && opt.value !== '')?.value || '';
+            }
+
+            function addLiveEvent(eventData) {
+                const eventsContainer = document.getElementById('liveEvents');
+                const newEvent = document.createElement('div');
+                newEvent.className = 'live-event ' + (eventData.eventType === 'Goal' ? 'goal-event' : '');
+
+                const minute = eventData.minuteOfEvent || Math.floor(matchTimer / 60);
+
+                let eventHtml = `
+                    <div class="event-time">${minute}'</div>
+                    <div class="event-content">
+                `;
+
+                if (eventData.eventType === 'Goal') {
+                    eventHtml += `<span class="badge bg-success">GOAL!</span>`;
+                } else if (eventData.eventType === 'Yellow Card') {
+                    eventHtml += `<span class="badge bg-warning">Yellow Card</span>`;
+                } else if (eventData.eventType === 'Red Card') {
+                    eventHtml += `<span class="badge bg-danger">Red Card</span>`;
+                } else {
+                    eventHtml += `<span class="badge bg-secondary">${eventData.eventType}</span>`;
+                }
+
+                // Note: Player name would come from server response
+                eventHtml += ` <strong>Player ${eventData.playerId}</strong>`;
+
+                if (eventData.assistedByPlayerId) {
+                    eventHtml += ` <span class="text-muted">(assist: Player ${eventData.assistedByPlayerId})</span>`;
+                }
+
+                if (eventData.notes) {
+                    eventHtml += `<div class="text-muted small">${eventData.notes}</div>`;
+                }
+
+                eventHtml += `</div></div>`;
+                newEvent.innerHTML = eventHtml;
+
+                // Insert at the top of the placeholder
+                const placeholder = document.getElementById('newEventsPlaceholder');
+                placeholder.parentNode.insertBefore(newEvent, placeholder);
+
+                // Scroll to new event
+                newEvent.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function updateLiveScore(scoringTeamId) {
+                const homeScoreElem = document.querySelector('.home-score');
+                const awayScoreElem = document.querySelector('.away-score');
+
+                if (scoringTeamId == @Model.HomeTeamId) {
+                    const currentScore = parseInt(homeScoreElem.textContent);
+                    homeScoreElem.textContent = currentScore + 1;
+                    homeScoreElem.classList.add('text-success');
+                    awayScoreElem.classList.remove('text-success');
+                } else {
+                    const currentScore = parseInt(awayScoreElem.textContent);
+                    awayScoreElem.textContent = currentScore + 1;
+                    awayScoreElem.classList.add('text-success');
+                    homeScoreElem.classList.remove('text-success');
+                }
+            }
+
+            function showNotification(message, type) {
+                const toastMessage = document.getElementById('toastMessage');
+                toastMessage.textContent = message;
+
+                const toastHeader = liveToast._element.querySelector('.toast-header');
+                if (type === 'success') {
+                    toastHeader.className = 'toast-header bg-success text-white';
+                } else if (type === 'error') {
+                    toastHeader.className = 'toast-header bg-danger text-white';
+                } else if (type === 'info') {
+                    toastHeader.className = 'toast-header bg-info text-white';
+                } else if (type === 'warning') {
+                    toastHeader.className = 'toast-header bg-warning text-white';
+                }
+
+                liveToast.show();
+            }
+
+            // Simulate live statistics updates
+            function updateLiveStats() {
+                // Randomly update stats every 30 seconds
+                setInterval(() => {
+                    if (isMatchRunning) {
+                        // Update possession
+                        const homePossession = 50 + Math.floor(Math.random() * 10);
+                        const awayPossession = 100 - homePossession;
+
+                        document.getElementById('homePossession').textContent = homePossession + '%';
+                        document.getElementById('possessionBar').style.width = homePossession + '%';
+                        document.getElementById('possessionBar').textContent = '@Model.HomeTeam ' + homePossession + '%';
+
+                        // Update other stats
+                        const homeShots = parseInt(document.getElementById('homeShots').textContent) + Math.floor(Math.random() * 2);
+                        const awayShots = parseInt(document.getElementById('awayShotsOnTarget').textContent) + Math.floor(Math.random() * 2);
+
+                        document.getElementById('homeShots').textContent = homeShots;
+                        document.getElementById('awayShotsOnTarget').textContent = awayShots;
+                    }
+                }, 30000);
+            }
+
+            // Initialize
+            updateTimerDisplay();
+            updateLiveStats();
+        });
+    </script>
+}
+
+<style>
+    .live-events-container {
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: #f8f9fa;
+    }
+
+    .live-event {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-left: 4px solid #6c757d;
+        background: white;
+        border-radius: 3px;
+        display: flex;
+        align-items: start;
+    }
+
+    .goal-event {
+        border-left-color: #28a745;
+        background: rgba(40, 167, 69, 0.1);
+    }
+
+    .event-time {
+        font-weight: bold;
+        color: #495057;
+        min-width: 40px;
+    }
+
+    .event-content {
+        flex: 1;
+    }
+
+    .team-logo-placeholder {
+        margin: 10px 0;
+        opacity: 0.8;
+    }
+
+    .stat-box {
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: white;
+    }
+
+        .stat-box h3 {
+            margin: 0;
+            font-weight: bold;
+        }
+
+    .match-timer {
+        padding: 20px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: #f8f9fa;
+    }
+
+    #timerDisplay {
+        font-family: 'Courier New', monospace;
+        font-size: 3em;
+        font-weight: bold;
+        color: #343a40;
+    }
+</style>

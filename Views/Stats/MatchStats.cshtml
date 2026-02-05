@@ -1,0 +1,674 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model List<MatchStatsViewModel>
+
+@{
+    ViewData["Title"] = "Match Statistics";
+    var matchInfo = ViewBag.MatchInfo as string;
+    var score = ViewBag.Score as string;
+    var matchDate = ViewBag.Date as string;
+    var stage = ViewBag.Stage as string;
+
+    // Declare team variables at the top level
+    string homeTeam = null;
+    string awayTeam = null;
+    List<MatchStatsViewModel> homePlayers = new List<MatchStatsViewModel>();
+    List<MatchStatsViewModel> awayPlayers = new List<MatchStatsViewModel>();
+    int homeGoals = 0;
+    int awayGoals = 0;
+    int homeShots = 0;
+    int awayShots = 0;
+    decimal homePassAccuracy = 0;
+    decimal awayPassAccuracy = 0;
+
+    if (Model != null && Model.Any())
+    {
+        homeTeam = Model.FirstOrDefault(m => m.TeamName.Contains("Home"))?.TeamName ?? Model.Select(m => m.TeamName).FirstOrDefault();
+        awayTeam = Model.FirstOrDefault(m => !m.TeamName.Contains("Home") && m.TeamName != homeTeam)?.TeamName ?? Model.Select(m => m.TeamName).LastOrDefault();
+
+        homePlayers = Model.Where(m => m.TeamName == homeTeam).ToList();
+        awayPlayers = Model.Where(m => m.TeamName == awayTeam).ToList();
+
+        homeGoals = homePlayers.Sum(p => p.Goals);
+        awayGoals = awayPlayers.Sum(p => p.Goals);
+        homeShots = homePlayers.Sum(p => p.Shots);
+        awayShots = awayPlayers.Sum(p => p.Shots);
+        homePassAccuracy = homePlayers.Any() ? homePlayers.Average(p => p.PassesAttempted > 0 ? (decimal)p.PassesCompleted / p.PassesAttempted * 100 : 0) : 0;
+        awayPassAccuracy = awayPlayers.Any() ? awayPlayers.Average(p => p.PassesAttempted > 0 ? (decimal)p.PassesCompleted / p.PassesAttempted * 100 : 0) : 0;
+    }
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Match Statistics</h1>
+                <div>
+                    <a href="javascript:window.print()" class="btn btn-secondary">
+                        <i class="fas fa-print"></i> Print
+                    </a>
+                    <a href="javascript:window.history.back()" class="btn btn-info">Back</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Match Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3>@matchInfo</h3>
+                    <h4 class="text-muted">@score</h4>
+                    <p class="mb-0">
+                        <i class="fas fa-calendar"></i> @matchDate
+                        @if (!string.IsNullOrEmpty(stage))
+                        {
+                            <span class="ms-3">
+                                <i class="fas fa-trophy"></i> @stage
+                            </span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <!-- Statistics Summary -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Match Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@homeGoals - @awayGoals</div>
+                                    <div class="stat-label">Final Score</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@homeShots - @awayShots</div>
+                                    <div class="stat-label">Total Shots</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@homePassAccuracy.ToString("F0")% - @awayPassAccuracy.ToString("F0")%</div>
+                                    <div class="stat-label">Pass Accuracy</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@Model.Count</div>
+                                    <div class="stat-label">Players</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Statistics Tables -->
+        <div class="row">
+            <!-- Home Team -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">@homeTeam - Player Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Min</th>
+                                        <th>G</th>
+                                        <th>A</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var player in homePlayers.OrderByDescending(p => p.Rating))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@player.PlayerName</strong>
+                                            </td>
+                                            <td>@player.MinutesPlayed'</td>
+                                            <td>
+                                                @if (player.Goals > 0)
+                                                {
+                                                    <span class="badge bg-success">@player.Goals</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (player.Assists > 0)
+                                                {
+                                                    <span class="badge bg-info">@player.Assists</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @{
+                                                    // If player.Rating is not a floating-point type, cast or convert it before formatting.
+                                                    // Example: if Rating is int, use .ToString() without format, or cast to double/decimal for formatting.
+                                                    var formattedRating = player.Rating is IFormattable
+                                                        ? ((IFormattable)player.Rating).ToString("F1", System.Globalization.CultureInfo.InvariantCulture)
+                                                        : player.Rating.ToString();
+                                                }
+                                                @formattedRating
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Away Team -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">@awayTeam - Player Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Min</th>
+                                        <th>G</th>
+                                        <th>A</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var player in awayPlayers.OrderByDescending(p => p.Rating))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@player.PlayerName</strong>
+                                            </td>
+                                            <td>@player.MinutesPlayed'</td>
+                                            <td>
+                                                @if (player.Goals > 0)
+                                                {
+                                                    <span class="badge bg-success">@player.Goals</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (player.Assists > 0)
+                                                {
+                                                    <span class="badge bg-info">@player.Assists</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @{
+                                                    // If player.Rating is not a floating-point type, cast or convert it before formatting.
+                                                    // Example: if Rating is int, use .ToString() without format, or cast to double/decimal for formatting.
+                                                    var formattedRating = player.Rating is IFormattable
+                                                        ? ((IFormattable)player.Rating).ToString("F1", System.Globalization.CultureInfo.InvariantCulture)
+                                                        : player.Rating.ToString();
+                                                }
+                                                @formattedRating
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Statistics -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Detailed Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="statsTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="home-tab" data-bs-toggle="tab"
+                                        data-bs-target="#home-stats" type="button" role="tab"
+                                        aria-controls="home-stats" aria-selected="true">
+                                    @homeTeam Details
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="away-tab" data-bs-toggle="tab"
+                                        data-bs-target="#away-stats" type="button" role="tab"
+                                        aria-controls="away-stats" aria-selected="false">
+                                    @awayTeam Details
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="comparison-tab" data-bs-toggle="tab"
+                                        data-bs-target="#comparison-stats" type="button" role="tab"
+                                        aria-controls="comparison-stats" aria-selected="false">
+                                    Team Comparison
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content mt-3" id="statsTabContent">
+                            <!-- Home Team Details -->
+                            <div class="tab-pane fade show active" id="home-stats" role="tabpanel"
+                                 aria-labelledby="home-tab">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Player</th>
+                                                <th>Shots</th>
+                                                <th>Passes</th>
+                                                <th>Tackles</th>
+                                                <th>Dribbles</th>
+                                                <th>Cards</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var player in homePlayers)
+                                            {
+                                                <tr>
+                                                    <td>@player.PlayerName</td>
+                                                    <td>
+                                                        @player.Shots (@player.ShotsOnTarget on target)
+                                                    </td>
+                                                    <td>
+                                                        @player.PassesCompleted/@player.PassesAttempted
+                                                        (@((player.PassesAttempted > 0 ? (decimal)player.PassesCompleted / player.PassesAttempted * 100 : 0).ToString("F0"))%)
+                                                    </td>
+                                                    <td>
+                                                        @player.TacklesWon/@player.TacklesAttempted
+                                                    </td>
+                                                    <td>
+                                                        @player.DribblesCompleted/@player.DribblesAttempted
+                                                    </td>
+                                                    <td>
+                                                        @if (player.YellowCards > 0 || player.RedCards > 0)
+                                                        {
+                                                            @if (player.YellowCards > 0)
+                                                            {
+                                                                <span class="badge bg-warning me-1">@player.YellowCards Y</span>
+                                                            }
+                                                            @if (player.RedCards > 0)
+                                                            {
+                                                                <span class="badge bg-danger">@player.RedCards R</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">-</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Away Team Details -->
+                            <div class="tab-pane fade" id="away-stats" role="tabpanel"
+                                 aria-labelledby="away-tab">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Player</th>
+                                                <th>Shots</th>
+                                                <th>Passes</th>
+                                                <th>Tackles</th>
+                                                <th>Dribbles</th>
+                                                <th>Cards</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var player in awayPlayers)
+                                            {
+                                                <tr>
+                                                    <td>@player.PlayerName</td>
+                                                    <td>
+                                                        @player.Shots (@player.ShotsOnTarget on target)
+                                                    </td>
+                                                    <td>
+                                                        @player.PassesCompleted/@player.PassesAttempted
+                                                        (@((player.PassesAttempted > 0 ? (decimal)player.PassesCompleted / player.PassesAttempted * 100 : 0).ToString("F0"))%)
+                                                    </td>
+                                                    <td>
+                                                        @player.TacklesWon/@player.TacklesAttempted
+                                                    </td>
+                                                    <td>
+                                                        @player.DribblesCompleted/@player.DribblesAttempted
+                                                    </td>
+                                                    <td>
+                                                        @if (player.YellowCards > 0 || player.RedCards > 0)
+                                                        {
+                                                            @if (player.YellowCards > 0)
+                                                            {
+                                                                <span class="badge bg-warning me-1">@player.YellowCards Y</span>
+                                                            }
+                                                            @if (player.RedCards > 0)
+                                                            {
+                                                                <span class="badge bg-danger">@player.RedCards R</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">-</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Team Comparison -->
+                            <div class="tab-pane fade" id="comparison-stats" role="tabpanel"
+                                 aria-labelledby="comparison-tab">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header bg-success text-white">
+                                                <h6 class="mb-0">@homeTeam</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="homeTeamRadar" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header bg-info text-white">
+                                                <h6 class="mb-0">@awayTeam</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="awayTeamRadar" height="250"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Statistic</th>
+                                                            <th class="text-center">@homeTeam</th>
+                                                            <th class="text-center">@awayTeam</th>
+                                                            <th class="text-center">Advantage</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @{
+                                                            var homeTotalShots = homePlayers.Sum(p => p.Shots);
+                                                            var awayTotalShots = awayPlayers.Sum(p => p.Shots);
+                                                            var homeOnTarget = homePlayers.Sum(p => p.ShotsOnTarget);
+                                                            var awayOnTarget = awayPlayers.Sum(p => p.ShotsOnTarget);
+                                                            var homeTotalPasses = homePlayers.Sum(p => p.PassesAttempted);
+                                                            var awayTotalPasses = awayPlayers.Sum(p => p.PassesAttempted);
+                                                            var homeCompletedPasses = homePlayers.Sum(p => p.PassesCompleted);
+                                                            var awayCompletedPasses = awayPlayers.Sum(p => p.PassesCompleted);
+                                                            var homeTacklesWon = homePlayers.Sum(p => p.TacklesWon);
+                                                            var awayTacklesWon = awayPlayers.Sum(p => p.TacklesWon);
+                                                            var homeYellowCards = homePlayers.Sum(p => p.YellowCards);
+                                                            var awayYellowCards = awayPlayers.Sum(p => p.YellowCards);
+                                                        }
+
+                                                        <tr>
+                                                            <td>Goals</td>
+                                                            <td class="text-center">@homeGoals</td>
+                                                            <td class="text-center">@awayGoals</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homeGoals > awayGoals ? "bg-success" : homeGoals < awayGoals ? "bg-danger" : "bg-secondary")">
+                                                                    @(homeGoals > awayGoals ? homeTeam : homeGoals < awayGoals ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Total Shots</td>
+                                                            <td class="text-center">@homeTotalShots</td>
+                                                            <td class="text-center">@awayTotalShots</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homeTotalShots > awayTotalShots ? "bg-success" : homeTotalShots < awayTotalShots ? "bg-danger" : "bg-secondary")">
+                                                                    @(homeTotalShots > awayTotalShots ? homeTeam : homeTotalShots < awayTotalShots ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Shots on Target</td>
+                                                            <td class="text-center">@homeOnTarget</td>
+                                                            <td class="text-center">@awayOnTarget</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homeOnTarget > awayOnTarget ? "bg-success" : homeOnTarget < awayOnTarget ? "bg-danger" : "bg-secondary")">
+                                                                    @(homeOnTarget > awayOnTarget ? homeTeam : homeOnTarget < awayOnTarget ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Pass Accuracy</td>
+                                                            <td class="text-center">@homePassAccuracy.ToString("F0")%</td>
+                                                            <td class="text-center">@awayPassAccuracy.ToString("F0")%</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homePassAccuracy > awayPassAccuracy ? "bg-success" : homePassAccuracy < awayPassAccuracy ? "bg-danger" : "bg-secondary")">
+                                                                    @(homePassAccuracy > awayPassAccuracy ? homeTeam : homePassAccuracy < awayPassAccuracy ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Tackles Won</td>
+                                                            <td class="text-center">@homeTacklesWon</td>
+                                                            <td class="text-center">@awayTacklesWon</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homeTacklesWon > awayTacklesWon ? "bg-success" : homeTacklesWon < awayTacklesWon ? "bg-danger" : "bg-secondary")">
+                                                                    @(homeTacklesWon > awayTacklesWon ? homeTeam : homeTacklesWon < awayTacklesWon ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Yellow Cards</td>
+                                                            <td class="text-center">@homeYellowCards</td>
+                                                            <td class="text-center">@awayYellowCards</td>
+                                                            <td class="text-center">
+                                                                <span class="badge @(homeYellowCards < awayYellowCards ? "bg-success" : homeYellowCards > awayYellowCards ? "bg-danger" : "bg-secondary")">
+                                                                    @(homeYellowCards<awayYellowCards? homeTeam : homeYellowCards> awayYellowCards ? awayTeam : "Equal")
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>No Statistics Available</h4>
+            <p>No player statistics have been recorded for this match yet.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (Model != null && Model.Any() && homePlayers.Any() && awayPlayers.Any())
+            {
+                    <text>
+                    // Home Team Radar Chart
+                    const homeRadarCtx = document.getElementById('homeTeamRadar').getContext('2d');
+                    const homeRadarChart = new Chart(homeRadarCtx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Goals', 'Assists', 'Pass Accuracy', 'Tackles', 'Dribbles', 'Rating'],
+                            datasets: [{
+                                label: '@homeTeam',
+                                data: [
+                                    @(homePlayers.Average(p => p.Goals) * 10),
+                                    @(homePlayers.Average(p => p.Assists) * 10),
+                                    @homePassAccuracy,
+                                    @(homePlayers.Average(p => p.TacklesWon) * 10),
+                                    @(homePlayers.Average(p => p.DribblesCompleted) * 10),
+                                    @(homePlayers.Average(p => (double)p.Rating) * 10)
+                                ],
+                                backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                                borderColor: 'rgba(40, 167, 69, 1)',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                r: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+
+                    // Away Team Radar Chart
+                    const awayRadarCtx = document.getElementById('awayTeamRadar').getContext('2d');
+                    const awayRadarChart = new Chart(awayRadarCtx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Goals', 'Assists', 'Pass Accuracy', 'Tackles', 'Dribbles', 'Rating'],
+                            datasets: [{
+                                label: '@awayTeam',
+                                data: [
+                                    @(awayPlayers.Average(p => p.Goals) * 10),
+                                    @(awayPlayers.Average(p => p.Assists) * 10),
+                                    @awayPassAccuracy,
+                                    @(awayPlayers.Average(p => p.TacklesWon) * 10),
+                                    @(awayPlayers.Average(p => p.DribblesCompleted) * 10),
+                                    @(awayPlayers.Average(p => (double)p.Rating) * 10)
+                                ],
+                                backgroundColor: 'rgba(23, 162, 184, 0.2)',
+                                borderColor: 'rgba(23, 162, 184, 1)',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                r: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}
+
+@functions {
+    private string GetRatingClass(decimal rating)
+    {
+        if (rating >= 8.0m) return "bg-success";
+        if (rating >= 7.0m) return "bg-primary";
+        if (rating >= 6.0m) return "bg-warning";
+        return "bg-danger";
+    }
+}
+
+<style>
+    .stat-card {
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: #f8f9fa;
+    }
+
+        .stat-card .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #343a40;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+    .nav-tabs .nav-link {
+        font-weight: 500;
+    }
+
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+        }
+
+    .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    @@media print {
+        .btn, .nav-tabs, .tab-content .tab-pane:not(.active) {
+            display: none !important;
+        }
+
+        .tab-content .tab-pane.active {
+            display: block !important;
+        }
+
+        .card {
+            border: 1px solid #dee2e6 !important;
+        }
+
+        .card-header {
+            background: #f8f9fa !important;
+            color: #343a40 !important;
+            border-bottom: 1px solid #dee2e6;
+        }
+    }
+</style>

@@ -1,0 +1,127 @@
+﻿
+@model BeyondSportsNamibia.Models.ViewModels.TournamentCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit Tournament";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Edit Tournament</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" name="id" value="@ViewContext.RouteData.Values["id"]" />
+
+                        <div class="form-group">
+                            <label asp-for="TournamentName" class="control-label"></label>
+                            <input asp-for="TournamentName" class="form-control" />
+                            <span asp-validation-for="TournamentName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="TournamentType" class="control-label"></label>
+                            <select asp-for="TournamentType" class="form-control">
+                                <option value="Knockout">Knockout</option>
+                                <option value="League">League</option>
+                                <option value="Group+Knockout">Group + Knockout</option>
+                                <option value="Round Robin">Round Robin</option>
+                            </select>
+                            <span asp-validation-for="TournamentType" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="AgeGroup" class="control-label"></label>
+                            <select asp-for="AgeGroup" class="form-control">
+                                <option value="">Select Age Group</option>
+                                <option value="U10">Under 10</option>
+                                <option value="U12">Under 12</option>
+                                <option value="U14">Under 14</option>
+                                <option value="U16">Under 16</option>
+                                <option value="U18">Under 18</option>
+                                <option value="U20">Under 20</option>
+                                <option value="Senior">Senior</option>
+                                <option value="Veteran">Veteran</option>
+                            </select>
+                            <span asp-validation-for="AgeGroup" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="StartDate" class="control-label"></label>
+                                    <input asp-for="StartDate" type="date" class="form-control" />
+                                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="EndDate" class="control-label"></label>
+                                    <input asp-for="EndDate" type="date" class="form-control" />
+                                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Venue" class="control-label"></label>
+                            <input asp-for="Venue" class="form-control" />
+                            <span asp-validation-for="Venue" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Description" class="control-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <a href="@Url.Action("Details", new { id = ViewContext.RouteData.Values["id"] })" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-list"></i> Back to List
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Set min date for end date based on start date
+            $('#StartDate').change(function() {
+                var startDate = new Date($(this).val());
+                $('#EndDate').attr('min', $(this).val());
+
+                // If end date is before start date, update it
+                var endDate = new Date($('#EndDate').val());
+                if (endDate < startDate) {
+                    startDate.setDate(startDate.getDate() + 1);
+                    $('#EndDate').val(startDate.toISOString().split('T')[0]);
+                }
+            });
+
+            // Initialize min date for end date
+            if ($('#StartDate').val()) {
+                $('#EndDate').attr('min', $('#StartDate').val());
+            }
+        });
+    </script>
+}

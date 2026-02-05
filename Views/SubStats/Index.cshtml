@@ -1,0 +1,120 @@
+﻿@using BeyondSportsNamibia.Controllers
+@using BeyondSportsNamibia.Models.ViewModels
+@using BeyondSportsNamibia.ViewModels
+@model PaginatedList<SubStatsViewModel>
+@{
+    ViewData["Title"] = "Trial Assessments";
+}
+<h2>Trial Assessments</h2>
+<div class="row mb-3">
+    <div class="col-md-12">
+        <a asp-action="CreateAssessment" class="btn btn-primary">Create New Assessment</a>
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-3">
+        <select id="seasonFilter" class="form-control">
+            <option value="">All Seasons</option>
+            @foreach (var season in ViewBag.Seasons)
+            {
+                <option value="@season">@season</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select id="typeFilter" class="form-control">
+            @foreach (var type in ViewBag.AssessmentTypes)
+            {
+                <option value="@type.Value">@type.Text</option>
+            }
+        </select>
+    </div>
+</div>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Team</th>
+            <th>Age Group</th>
+            <th>Player</th>
+            <th>Position</th>
+            <th>Assessment Date</th>
+            <th>Type</th>
+            <th>Season</th>
+            <th>Score</th>
+            <th>Grade</th>
+            <th>Recommendation</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TeamName</td>
+                <td>@item.AgeGroup</td>
+                <td>@item.PlayerName</td>
+                <td>@item.PlayerPosition</td>
+                <td>@item.AssessmentDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.AssessmentType</td>
+                <td>@item.SeasonYear</td>
+                <td>@item.OverallPercentage.ToString("F1")%</td>
+                <td><span class="badge bg-info">@item.Grade</span></td>
+                <td><span class="badge bg-primary">@item.Recommendation</span></td>
+                <td>
+                    <a href="@Url.Action("DetailedSelectorScoring", new { assessmentIds = new[] { item.AssessmentId } })"
+                       class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> Selector Scores
+                    </a>
+                    <a asp-action="AssessmentDetails" asp-route-id="@item.AssessmentId" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                    <a asp-action="AssessmentScoring" asp-route-assessmentIds="@item.AssessmentId" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Selector Scores
+                    </a>
+                    <a asp-action="TestScoring" asp-route-id="@item.AssessmentId" class="btn btn-sm btn-warning">
+                        <i class="fas fa-running"></i> Test Scores
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@{
+    var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+}
+<a asp-action="Index"
+   asp-route-pageNumber="@(Model.PageIndex - 1)"
+   asp-route-season="@ViewData["Season"]"
+   asp-route-type="@ViewData["AssessmentType"]"
+   class="btn btn-default @prevDisabled">
+    Previous
+</a>
+<a asp-action="Index"
+   asp-route-pageNumber="@(Model.PageIndex + 1)"
+   asp-route-season="@ViewData["Season"]"
+   asp-route-type="@ViewData["AssessmentType"]"
+   class="btn btn-default @nextDisabled">
+    Next
+</a>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Filter functionality
+            $('#seasonFilter').val('@ViewData["Season"]');
+            $('#typeFilter').val('@ViewData["AssessmentType"]');
+
+            $('#seasonFilter, #typeFilter').on('change', function() {
+                var season = $('#seasonFilter').val();
+                var type = $('#typeFilter').val();
+
+                var url = '@Url.Action("Index")' +
+                    '?season=' + (season || '') +
+                    '&type=' + (type || 'All');
+
+                window.location.href = url;
+            });
+        });
+    </script>
+}

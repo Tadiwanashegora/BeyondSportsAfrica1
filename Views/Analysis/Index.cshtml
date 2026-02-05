@@ -1,0 +1,1197 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Analysis Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --primary-dark: #6c3483;
+            --secondary: #2d9cdb;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Toolbar */
+        .top-toolbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+            .top-toolbar .btn {
+                font-weight: 600;
+                padding: 0.6rem 1.2rem;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+                border: none;
+            }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(142, 68, 173, 0.3);
+        }
+
+            .btn-primary-custom:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(142, 68, 173, 0.4);
+            }
+
+        .btn-outline-custom {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            background: white;
+        }
+
+            .btn-outline-custom:hover {
+                background: var(--primary);
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        /* Main Container */
+        .main-container {
+            height: calc(100vh - 80px);
+            display: flex;
+            gap: 0;
+        }
+
+        /* Video Section */
+        .video-section {
+            flex: 1;
+            background: #000;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-wrapper {
+            flex: 1;
+            position: relative;
+            background: #000;
+        }
+
+        #videoPlayer {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+            .video-overlay i {
+                font-size: 4rem;
+                margin-bottom: 1rem;
+                opacity: 0.7;
+            }
+
+        .video-controls {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .time-display {
+            color: white;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            min-width: 150px;
+        }
+
+        .playback-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+            .playback-controls .btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(255, 255, 255, 0.1);
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                color: white;
+                transition: all 0.2s;
+            }
+
+                .playback-controls .btn:hover {
+                    background: var(--primary);
+                    border-color: var(--primary);
+                    transform: scale(1.1);
+                }
+
+        /* Tagging Panel */
+        .tagging-panel {
+            width: 450px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .panel-section {
+            padding: 1.2rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+            .panel-section h6 {
+                color: var(--primary-dark);
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                margin-bottom: 1rem;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+            }
+
+        /* Periods */
+        .periods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .period-btn {
+            padding: 0.8rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            color: #495057;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+            .period-btn:hover {
+                border-color: var(--primary);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(142, 68, 173, 0.2);
+            }
+
+            .period-btn.active {
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                border-color: var(--primary);
+                color: white;
+                box-shadow: 0 4px 12px rgba(142, 68, 173, 0.3);
+            }
+
+        /* Categories */
+        .categories-grid {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.8rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+            .category-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            }
+
+            .category-btn.active {
+                border-color: #fff;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+                transform: scale(1.05);
+            }
+
+        /* Buttons Grid */
+        .buttons-section {
+            flex: 1;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            position: relative;
+        }
+
+        .buttons-grid {
+            position: relative;
+            min-height: 400px;
+            padding: 1rem;
+        }
+
+        .action-button {
+            position: absolute;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+            .action-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s;
+            }
+
+            .action-button:hover::before {
+                left: 100%;
+            }
+
+            .action-button:hover {
+                transform: translateY(-4px) scale(1.03);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            }
+
+            .action-button:active {
+                transform: scale(0.97);
+            }
+
+            .action-button.clicked {
+                animation: buttonPulse 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+        @@keyframes buttonPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            25% {
+                transform: scale(0.95);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            75% {
+                transform: scale(0.98);
+            }
+        }
+
+        .button-shortcut {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Descriptors */
+        .descriptors-grid {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .descriptor-btn {
+            padding: 0.6rem 1rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .descriptor-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            }
+
+            .descriptor-btn.active {
+                border-color: #fff;
+                transform: scale(1.08);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            }
+
+        /* Controls */
+        .controls-section {
+            padding: 1.2rem;
+            background: #f8f9fa;
+            border-top: 2px solid #dee2e6;
+        }
+
+        /* Modal Styling */
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-bottom: none;
+        }
+
+            .modal-header .btn-close {
+                filter: brightness(0) invert(1);
+            }
+
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-footer {
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* Scrollbar */
+        .buttons-section::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .buttons-section::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .buttons-section::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+            .buttons-section::-webkit-scrollbar-thumb:hover {
+                background: var(--primary-dark);
+            }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Responsive */
+        @@media (max-width: 1024px) {
+            .tagging-panel {
+                width: 380px;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .tagging-panel {
+                width: 100%;
+                max-height: 50vh;
+            }
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Toolbar -->
+    <div class="top-toolbar">
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <button class="btn btn-primary-custom" onclick="openCreateTemplate()">
+                <i class="bi bi-plus-lg"></i> Create Template
+            </button>
+            <button class="btn btn-primary-custom" onclick="openSelectTemplate()">
+                <i class="bi bi-list"></i> Select Template
+            </button>
+            <button class="btn btn-outline-custom" onclick="openAddButton()">
+                <i class="bi bi-plus-square"></i> Add Button
+            </button>
+            <button class="btn btn-outline-custom" onclick="openUploadModal()">
+                <i class="bi bi-cloud-upload"></i> Upload Video
+            </button>
+            <label class="btn btn-outline-custom mb-0">
+                <i class="bi bi-file-earmark-arrow-up"></i> Import Template
+                <input id="importTemplateFile" type="file" accept="application/json" hidden onchange="importTemplate(event)">
+            </label>
+
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <div class="status-badge">
+                    <span class="status-indicator"></span>
+                    <span id="configName">No Template Loaded</span>
+                </div>
+                <div class="input-group" style="width: 140px;">
+                    <span class="input-group-text bg-primary text-white border-0">
+                        <i class="bi bi-clock"></i>
+                    </span>
+                    <input id="manualTime" class="form-control" type="number" step="0.01" min="0" value="0" placeholder="Time">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Video Section -->
+        <div class="video-section">
+            <div class="video-wrapper">
+                <video id="videoPlayer" preload="metadata">
+                    <source src="" type="video/mp4">
+                </video>
+                <div class="video-overlay" id="videoOverlay">
+                    <i class="bi bi-play-circle"></i>
+                    <p class="fs-4 fw-bold">Click to Load Video</p>
+                    <p class="text-muted">or use Upload Video button</p>
+                </div>
+            </div>
+            <div class="video-controls">
+                <div class="playback-controls">
+                    <button class="btn" onclick="skipBackward()"><i class="bi bi-skip-backward"></i></button>
+                    <button class="btn" onclick="togglePlay()" id="playBtn"><i class="bi bi-play"></i></button>
+                    <button class="btn" onclick="skipForward()"><i class="bi bi-skip-forward"></i></button>
+                </div>
+                <div class="time-display" id="timeDisplay">00:00 / 00:00</div>
+                <input type="range" class="form-range flex-grow-1" id="videoSeeker" min="0" max="100" value="0" step="0.1">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-volume-up text-white"></i>
+                    <input type="range" class="form-range" style="width: 80px;" id="volumeControl" min="0" max="100" value="100">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tagging Panel -->
+        <div class="tagging-panel">
+            <!-- Periods -->
+            <div class="panel-section">
+                <h6><i class="bi bi-calendar3"></i> Periods</h6>
+                <div class="periods-grid" id="periodsContainer">
+                    <!-- Periods loaded here -->
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="panel-section">
+                <h6><i class="bi bi-grid-3x3"></i> Categories</h6>
+                <div class="categories-grid" id="categoriesContainer">
+                    <!-- Categories loaded here -->
+                </div>
+            </div>
+
+            <!-- Buttons Grid -->
+            <div class="buttons-section">
+                <div class="buttons-grid" id="buttonsGrid">
+                    <div class="text-center text-muted mt-5">
+                        <i class="bi bi-mouse3 fs-1"></i>
+                        <p class="mt-2">Create or select a template to begin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descriptors -->
+            <div class="panel-section">
+                <h6><i class="bi bi-tags"></i> Descriptors</h6>
+                <div class="descriptors-grid" id="descriptorsContainer">
+                    <!-- Descriptors loaded here -->
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section">
+                <div class="d-flex gap-2 justify-content-between">
+                    <button class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" onclick="saveConfiguration()">
+                            <i class="bi bi-save"></i> Save
+                        </button>
+                        <button class="btn btn-success" onclick="exportEvents()">
+                            <i class="bi bi-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Video Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-upload"></i> Upload Video</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="file" id="videoFile" accept="video/*" class="form-control">
+                    <div class="form-text mt-2">Select a video file to analyze</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="loadVideo()">Load Video</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Template Modal -->
+    <div class="modal fade" id="createTemplateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Create Template</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Template Name</label>
+                        <input type="text" class="form-control" id="templateName" placeholder="e.g., Hockey Analysis">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Periods (comma separated)</label>
+                        <input type="text" class="form-control" id="templatePeriods" placeholder="Q1, Q2, Q3, Q4">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sport Template (optional)</label>
+                        <select class="form-select" id="sportTemplate">
+                            <option value="">Start from scratch</option>
+                            <option value="hockey">Hockey</option>
+                            <option value="soccer">Soccer</option>
+                            <option value="basketball">Basketball</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createTemplate()">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Button Modal -->
+    <div class="modal fade" id="addButtonModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-square"></i> Add/Edit Button</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Button Name</label>
+                            <input type="text" class="form-control" id="btnName" placeholder="e.g., Goal">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Shortcut Key</label>
+                            <input type="text" class="form-control" id="btnShortcut" maxlength="1" placeholder="G">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Shape</label>
+                            <select class="form-select" id="btnShape">
+                                <option value="rect">Rectangle</option>
+                                <option value="round">Rounded</option>
+                                <option value="circle">Circle</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Pre-roll (sec)</label>
+                            <input type="number" class="form-control" id="btnPre" value="5">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Post-roll (sec)</label>
+                            <input type="number" class="form-control" id="btnPost" value="5">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">X Position</label>
+                            <input type="number" class="form-control" id="btnX" value="10">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Y Position</label>
+                            <input type="number" class="form-control" id="btnY" value="10">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Width</label>
+                            <input type="number" class="form-control" id="btnWidth" value="120">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Height</label>
+                            <input type="number" class="form-control" id="btnHeight" value="50">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Color</label>
+                            <input type="color" class="form-control form-control-color w-100" id="btnColor" value="#2d9cdb">
+                        </div>
+                    </div>
+                    <input type="hidden" id="btnEditId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none" onclick="deleteButton()">Delete</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveButton()">Save Button</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let config = null;
+        let currentPeriod = null;
+        let currentCategory = null;
+        let currentDescriptor = null;
+        let events = [];
+        let videoPlayer = null;
+
+        const uploadModal = new bootstrap.Modal(document.getElementById('uploadModal'));
+        const createTemplateModal = new bootstrap.Modal(document.getElementById('createTemplateModal'));
+        const addButtonModal = new bootstrap.Modal(document.getElementById('addButtonModal'));
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            videoPlayer = document.getElementById('videoPlayer');
+            setupVideoControls();
+            setupKeyboardShortcuts();
+
+            const saved = localStorage.getItem('currentTemplate');
+            if (saved) {
+                config = JSON.parse(saved);
+                renderInterface();
+            }
+        }
+
+        function setupVideoControls() {
+            const seeker = document.getElementById('videoSeeker');
+            const volume = document.getElementById('volumeControl');
+
+            videoPlayer.addEventListener('timeupdate', () => {
+                if (videoPlayer.duration) {
+                    seeker.value = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+                    updateTimeDisplay();
+                }
+            });
+
+            seeker.addEventListener('input', (e) => {
+                const time = (e.target.value / 100) * videoPlayer.duration;
+                videoPlayer.currentTime = time;
+            });
+
+            volume.addEventListener('input', (e) => {
+                videoPlayer.volume = e.target.value / 100;
+            });
+
+            videoPlayer.addEventListener('loadedmetadata', () => {
+                document.getElementById('videoOverlay').style.display = 'none';
+            });
+        }
+
+        function updateTimeDisplay() {
+            const current = formatTime(videoPlayer.currentTime);
+            const total = formatTime(videoPlayer.duration);
+            document.getElementById('timeDisplay').textContent = `${current} / ${total}`;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function togglePlay() {
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+                document.getElementById('playBtn').innerHTML = '<i class="bi bi-pause"></i>';
+            } else {
+                videoPlayer.pause();
+                document.getElementById('playBtn').innerHTML = '<i class="bi bi-play"></i>';
+            }
+        }
+
+        function skipBackward() {
+            videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - 5);
+        }
+
+        function skipForward() {
+            videoPlayer.currentTime = Math.min(videoPlayer.duration, videoPlayer.currentTime + 5);
+        }
+
+        function openUploadModal() {
+            uploadModal.show();
+        }
+
+        function loadVideo() {
+            const file = document.getElementById('videoFile').files[0];
+            if (file) {
+                videoPlayer.src = URL.createObjectURL(file);
+                uploadModal.hide();
+            }
+        }
+
+        function openCreateTemplate() {
+            document.getElementById('templateName').value = '';
+            document.getElementById('templatePeriods').value = '';
+            document.getElementById('sportTemplate').value = '';
+            createTemplateModal.show();
+        }
+
+        function createTemplate() {
+            const name = document.getElementById('templateName').value || 'Untitled Template';
+            const periodsText = document.getElementById('templatePeriods').value || 'Q1,Q2,Q3,Q4';
+            const periods = periodsText.split(',').map(p => p.trim());
+
+            config = {
+                id: 'template_' + Date.now(),
+                name: name,
+                periods: periods,
+                categories: [
+                    { id: 'offensive', name: 'Offensive', color: '#27ae60', order: 1 },
+                    { id: 'defensive', name: 'Defensive', color: '#e74c3c', order: 2 },
+                    { id: 'transition', name: 'Transition', color: '#f39c12', order: 3 }
+                ],
+                descriptors: [
+                    { id: 'positive', name: 'Positive', color: '#2ecc71', order: 1 },
+                    { id: 'negative', name: 'Negative', color: '#e67e22', order: 2 }
+                ],
+                buttons: []
+            };
+
+            localStorage.setItem('currentTemplate', JSON.stringify(config));
+            renderInterface();
+            createTemplateModal.hide();
+        }
+
+        function openSelectTemplate() {
+            alert('Load saved templates from server here');
+        }
+
+        function renderInterface() {
+            if (!config) return;
+
+            document.getElementById('configName').textContent = config.name;
+
+            // Render periods
+            const periodsContainer = document.getElementById('periodsContainer');
+            periodsContainer.innerHTML = config.periods.map((p, i) => `
+                <button class="period-btn ${i === 0 ? 'active' : ''}" onclick="selectPeriod('${p}', this)">
+                    ${p}
+                </button>
+            `).join('');
+            currentPeriod = config.periods[0];
+
+            // Render categories
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            categoriesContainer.innerHTML = config.categories.map((c, i) => `
+                <button class="category-btn ${i === 0 ? 'active' : ''}"
+                        style="background: linear-gradient(135deg, ${c.color} 0%, ${shadeColor(c.color, -20)} 100%);"
+                        onclick="selectCategory('${c.id}', this)">
+                    ${c.name}
+                </button>
+            `).join('');
+            currentCategory = config.categories[0]?.id;
+
+            // Render descriptors
+            const descriptorsContainer = document.getElementById('descriptorsContainer');
+            descriptorsContainer.innerHTML = config.descriptors.map((d, i) => `
+                <button class="descriptor-btn ${i === 0 ? 'active' : ''}"
+                        style="background: linear-gradient(135deg, ${d.color} 0%, ${shadeColor(d.color, -20)} 100%);"
+                        onclick="selectDescriptor('${d.id}', this)">
+                    ${d.name}
+                </button>
+            `).join('');
+            currentDescriptor = config.descriptors[0]?.id;
+
+            renderButtons();
+        }
+
+        function renderButtons() {
+            const grid = document.getElementById('buttonsGrid');
+            if (!config?.buttons || config.buttons.length === 0) {
+                grid.innerHTML = `
+                    <div class="text-center text-muted mt-5">
+                        <i class="bi bi-mouse3 fs-1"></i>
+                        <p class="mt-2">Click "Add Button" to create action buttons</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = config.buttons.map(btn => {
+                const x = btn.position?.x || 10;
+                const y = btn.position?.y || 10;
+                const w = btn.size?.width || 120;
+                const h = btn.size?.height || 50;
+                const color = btn.color || '#2d9cdb';
+                const gradient = `linear-gradient(135deg, ${color} 0%, ${shadeColor(color, -20)} 100%)`;
+
+                let borderRadius = '10px';
+                if (btn.shape === 'circle') borderRadius = '50%';
+                else if (btn.shape === 'round') borderRadius = '25px';
+
+                return `
+                    <div class="action-button"
+                         id="btn-${btn.id}"
+                         style="left: ${x}px; top: ${y}px; width: ${w}px; height: ${h}px;
+                                background: ${gradient}; border-radius: ${borderRadius};"
+                         onclick="handleButtonClick('${btn.id}')"
+                         ondblclick="editButton('${btn.id}')"
+                         oncontextmenu="editButton('${btn.id}'); return false;">
+                        ${escapeHtml(btn.name)}
+                        ${btn.shortcut ? `<span class="button-shortcut">${btn.shortcut}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function shadeColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 +
+                (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255))
+                .toString(16).slice(1);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function selectPeriod(period, el) {
+            currentPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function selectCategory(id, el) {
+            currentCategory = id;
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function selectDescriptor(id, el) {
+            currentDescriptor = id;
+            document.querySelectorAll('.descriptor-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function handleButtonClick(buttonId) {
+            const button = config.buttons.find(b => b.id === buttonId);
+            if (!button) return;
+
+            // Visual feedback
+            const btnEl = document.getElementById(`btn-${buttonId}`);
+            if (btnEl) {
+                btnEl.classList.add('clicked');
+                setTimeout(() => btnEl.classList.remove('clicked'), 400);
+            }
+
+            // Get time
+            let clickTime = 0;
+            if (videoPlayer.src && !videoPlayer.paused) {
+                clickTime = videoPlayer.currentTime;
+            } else {
+                clickTime = parseFloat(document.getElementById('manualTime').value) || 0;
+            }
+
+            // Create event
+            const event = {
+                id: 'event_' + Date.now(),
+                buttonId: button.id,
+                buttonName: button.name,
+                clickTime: clickTime,
+                startTime: Math.max(0, clickTime - (button.pre || 0)),
+                endTime: clickTime + (button.post || 0),
+                period: currentPeriod,
+                category: config.categories.find(c => c.id === currentCategory)?.name,
+                descriptor: config.descriptors.find(d => d.id === currentDescriptor)?.name,
+                timestamp: new Date().toISOString()
+            };
+
+            events.push(event);
+            console.log('Event recorded:', event);
+
+            // Show toast notification
+            showNotification(`${button.name} recorded at ${formatTime(clickTime)}`);
+        }
+
+        function showNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 m-3 p-3 bg-success text-white rounded shadow';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `<i class="bi bi-check-circle me-2"></i>${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function openAddButton() {
+            if (!config) {
+                alert('Please create or select a template first');
+                return;
+            }
+
+            document.getElementById('btnEditId').value = '';
+            document.getElementById('btnName').value = '';
+            document.getElementById('btnShortcut').value = '';
+            document.getElementById('btnShape').value = 'rect';
+            document.getElementById('btnPre').value = '5';
+            document.getElementById('btnPost').value = '5';
+            document.getElementById('btnX').value = '10';
+            document.getElementById('btnY').value = '10';
+            document.getElementById('btnWidth').value = '120';
+            document.getElementById('btnHeight').value = '50';
+            document.getElementById('btnColor').value = '#2d9cdb';
+            document.getElementById('deleteBtn').style.display = 'none';
+
+            addButtonModal.show();
+        }
+
+        function editButton(id) {
+            const btn = config.buttons.find(b => b.id === id);
+            if (!btn) return;
+
+            document.getElementById('btnEditId').value = btn.id;
+            document.getElementById('btnName').value = btn.name;
+            document.getElementById('btnShortcut').value = btn.shortcut || '';
+            document.getElementById('btnShape').value = btn.shape || 'rect';
+            document.getElementById('btnPre').value = btn.pre || 5;
+            document.getElementById('btnPost').value = btn.post || 5;
+            document.getElementById('btnX').value = btn.position?.x || 10;
+            document.getElementById('btnY').value = btn.position?.y || 10;
+            document.getElementById('btnWidth').value = btn.size?.width || 120;
+            document.getElementById('btnHeight').value = btn.size?.height || 50;
+            document.getElementById('btnColor').value = btn.color || '#2d9cdb';
+            document.getElementById('deleteBtn').style.display = 'inline-block';
+
+            addButtonModal.show();
+        }
+
+        function saveButton() {
+            if (!config) return;
+
+            const id = document.getElementById('btnEditId').value || 'btn_' + Date.now();
+            const button = {
+                id: id,
+                name: document.getElementById('btnName').value || 'New Button',
+                shortcut: document.getElementById('btnShortcut').value.toUpperCase(),
+                shape: document.getElementById('btnShape').value,
+                pre: parseFloat(document.getElementById('btnPre').value) || 0,
+                post: parseFloat(document.getElementById('btnPost').value) || 0,
+                position: {
+                    x: parseInt(document.getElementById('btnX').value) || 10,
+                    y: parseInt(document.getElementById('btnY').value) || 10
+                },
+                size: {
+                    width: parseInt(document.getElementById('btnWidth').value) || 120,
+                    height: parseInt(document.getElementById('btnHeight').value) || 50
+                },
+                color: document.getElementById('btnColor').value
+            };
+
+            const index = config.buttons.findIndex(b => b.id === id);
+            if (index >= 0) {
+                config.buttons[index] = button;
+            } else {
+                config.buttons.push(button);
+            }
+
+            localStorage.setItem('currentTemplate', JSON.stringify(config));
+            renderButtons();
+            addButtonModal.hide();
+        }
+
+        function deleteButton() {
+            const id = document.getElementById('btnEditId').value;
+            if (!id || !confirm('Delete this button?')) return;
+
+            config.buttons = config.buttons.filter(b => b.id !== id);
+            localStorage.setItem('currentTemplate', JSON.stringify(config));
+            renderButtons();
+            addButtonModal.hide();
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                // Space to play/pause
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlay();
+                    return;
+                }
+
+                // Arrow keys to seek
+                if (e.code === 'ArrowLeft') {
+                    e.preventDefault();
+                    skipBackward();
+                    return;
+                }
+                if (e.code === 'ArrowRight') {
+                    e.preventDefault();
+                    skipForward();
+                    return;
+                }
+
+                // Button shortcuts
+                if (config?.buttons) {
+                    const btn = config.buttons.find(b =>
+                        b.shortcut && b.shortcut.toLowerCase() === e.key.toLowerCase()
+                    );
+                    if (btn) {
+                        e.preventDefault();
+                        handleButtonClick(btn.id);
+                    }
+                }
+            });
+        }
+
+        function importTemplate(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    config = JSON.parse(event.target.result);
+                    localStorage.setItem('currentTemplate', JSON.stringify(config));
+                    renderInterface();
+                    showNotification('Template imported successfully');
+                } catch (error) {
+                    alert('Invalid template file');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function saveConfiguration() {
+            if (!config) {
+                alert('No template to save');
+                return;
+            }
+
+            const dataStr = JSON.stringify(config, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${config.name.replace(/\s+/g, '_')}_template.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('Template saved');
+        }
+
+        function exportEvents() {
+            if (events.length === 0) {
+                alert('No events to export');
+                return;
+            }
+
+            // Create CSV
+            let csv = 'Timestamp,Button,Period,Category,Descriptor,Click Time,Start Time,End Time,Duration\n';
+            events.forEach(e => {
+                const duration = e.endTime - e.startTime;
+                csv += `${e.timestamp},${e.buttonName},${e.period || ''},${e.category || ''},${e.descriptor || ''},${e.clickTime.toFixed(2)},${e.startTime.toFixed(2)},${e.endTime.toFixed(2)},${duration.toFixed(2)}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `analysis_${new Date().getTime()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showNotification(`Exported ${events.length} events`);
+        }
+    </script>
+</body>
+</html>

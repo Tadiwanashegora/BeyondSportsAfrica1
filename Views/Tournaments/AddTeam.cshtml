@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "Add Team to " + ViewBag.TournamentName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Add Team to Tournament</h4>
+                    <p class="mb-0 mt-1">@ViewBag.TournamentName</p>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.AvailableTeams != null && ViewBag.AvailableTeams.Count > 0)
+                    {
+                        <form asp-action="AddTeam" method="post" id="addTeamForm">
+                            <input type="hidden" name="tournamentId" value="@ViewBag.TournamentId" />
+
+                            <div class="form-group">
+                                <label for="teamId" class="font-weight-bold">Select Team</label>
+                                <select id="teamId" name="teamId" class="form-control select2" required>
+                                    <option value="">-- Select a Team --</option>
+                                    @foreach (var team in ViewBag.AvailableTeams)
+                                    {
+                                        <option value="@team.Value">@team.Text</option>
+                                    }
+                                </select>
+                                <small class="form-text text-muted">Choose a team to add to this tournament</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="groupName" class="font-weight-bold">Assign to Group</label>
+                                <select id="groupName" name="groupName" class="form-control" required>
+                                    <option value="">-- Select a Group --</option>
+                                    @if (ViewBag.Groups != null)
+                                    {
+                                        foreach (var group in ViewBag.Groups)
+                                        {
+                                            <option value="@group.Value">@group.Text</option>
+                                        }
+                                    }
+                                </select>
+                                <small class="form-text text-muted">Assign the team to a tournament group</small>
+                            </div>
+
+                            <div class="form-group mt-4">
+                                <button type="submit" class="btn btn-success btn-lg btn-block">
+                                    <i class="fas fa-plus-circle"></i> Add Team to Tournament
+                                </button>
+                                <a href="@Url.Action("Details", new { id = ViewBag.TournamentId })" class="btn btn-secondary btn-block mt-2">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <h5><i class="fas fa-exclamation-triangle"></i> No Teams Available</h5>
+                            <p>There are no teams available to add to this tournament. This could be because:</p>
+                            <ul>
+                                <li>All teams are already participating in this tournament</li>
+                                <li>No teams have been created yet</li>
+                                <li>Available teams are not active</li>
+                            </ul>
+                            <div class="mt-3">
+                                <a href="@Url.Action("Details", new { id = ViewBag.TournamentId })" class="btn btn-primary">
+                                    <i class="fas fa-arrow-left"></i> Back to Tournament Details
+                                </a>
+                                <a href="@Url.Action("Index", "Teams")" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus"></i> Create New Team
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <i class="fas fa-info-circle"></i>
+                        Teams can only be added to tournaments before they start or while they are active.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Teams already in tournament -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Teams Already in Tournament</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.CurrentTeams != null && ((List<SelectListItem>)ViewBag.CurrentTeams).Count > 0)
+                    {
+                        <div class="row">
+                            @foreach (var team in ViewBag.CurrentTeams)
+                            {
+                                <div class="col-md-6 mb-2">
+                                    <div class="alert alert-light d-flex justify-content-between align-items-center">
+                                        <span>@team.Text</span>
+                                        <form asp-action="RemoveTeam" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this team?');">
+                                            <input type="hidden" name="tournamentId" value="@ViewBag.TournamentId" />
+                                            <input type="hidden" name="teamId" value="@team.Value" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-times"></i> Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No teams have been added to this tournament yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2 for better dropdown UX (optional)
+            if ($.fn.select2) {
+                $('#teamId').select2({
+                    placeholder: "Select a team",
+                    allowClear: true
+                });
+            }
+
+            // Form validation
+            $('#addTeamForm').submit(function(e) {
+                var teamId = $('#teamId').val();
+                var groupName = $('#groupName').val();
+
+                if (!teamId || !groupName) {
+                    e.preventDefault();
+                    alert('Please select both a team and a group.');
+                    return false;
+                }
+                return true;
+            });
+
+            // Auto-select first group if only one exists
+            if ($('#groupName option').length === 2) { // 1 option + placeholder
+                $('#groupName').val($('#groupName option:eq(1)').val());
+            }
+        });
+    </script>
+
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            padding: 5px;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__rendered {
+                line-height: 28px;
+            }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 36px;
+            }
+
+        .card {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: none;
+        }
+
+        .card-header {
+            border-bottom: 1px solid rgba(0,0,0,0.125);
+        }
+    </style>
+}

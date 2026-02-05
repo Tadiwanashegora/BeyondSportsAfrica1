@@ -1,0 +1,427 @@
+﻿@{
+    ViewData["Title"] = "Attendance Reports";
+    var fromDate = ViewBag.FromDate;
+    var toDate = ViewBag.ToDate;
+    var reportType = ViewBag.ReportType;
+    var summaryReport = ViewBag.SummaryReport;
+    var detailedReport = ViewBag.DetailedReport;
+    var trainingReport = ViewBag.TrainingReport;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>Attendance Reports</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Report Parameters</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Reports" method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="fromDate" class="form-label">From Date</label>
+                            <input type="date" id="fromDate" name="fromDate"
+                                   value="@fromDate" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="toDate" class="form-label">To Date</label>
+                            <input type="date" id="toDate" name="toDate"
+                                   value="@toDate" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="reportType" class="form-label">Report Type</label>
+                            <select id="reportType" name="reportType" class="form-control">
+                                <option value="summary" selected="@(reportType == "summary")">Summary Report</option>
+                                <option value="detailed" selected="@(reportType == "detailed")">Detailed Report</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button type="submit" class="btn btn-primary">Generate Report</button>
+                                <a asp-action="ExportReport" asp-route-fromDate="@fromDate"
+                                   asp-route-toDate="@toDate" class="btn btn-success">Export CSV</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (reportType == "summary" && summaryReport != null)
+    {
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            Summary Report: @summaryReport.FromDate.ToString("dd MMM yyyy") - @summaryReport.ToDate.ToString("dd MMM yyyy")
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-4">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@summaryReport.TotalEvents</div>
+                                    <div class="stat-label">Total Events</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@summaryReport.TotalExpected</div>
+                                    <div class="stat-label">Expected Attendance</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@summaryReport.TotalActual</div>
+                                    <div class="stat-label">Actual Attendance</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">@summaryReport.OverallAttendanceRate.ToString("F1")%</div>
+                                    <div class="stat-label">Overall Rate</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Event Name</th>
+                                        <th>Type</th>
+                                        <th>Expected</th>
+                                        <th>Actual</th>
+                                        <th>Attendance Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var eventItem in summaryReport.Events)
+                                    {
+                                        <tr>
+                                            <td>@eventItem.Date.ToString("dd/MM")</td>
+                                            <td>@eventItem.EventName</td>
+                                            <td>
+                                                <span class="badge @GetEventTypeBadge(eventItem.EventType)">
+                                                    @eventItem.EventType
+                                                </span>
+                                            </td>
+                                            <td>@eventItem.ExpectedAttendance</td>
+                                            <td>@eventItem.ActualAttendance</td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar @GetAttendanceRateClass(eventItem.AttendanceRate)"
+                                                         style="width: @Math.Min(eventItem.AttendanceRate, 100)%"
+                                                         role="progressbar"
+                                                         aria-valuenow="@eventItem.AttendanceRate"
+                                                         aria-valuemin="0"
+                                                         aria-valuemax="100">
+                                                        @eventItem.AttendanceRate.ToString("F1")%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (reportType == "detailed" && detailedReport != null)
+    {
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Event Attendance Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Event Name</th>
+                                        <th>Type</th>
+                                        <th>Expected</th>
+                                        <th>Actual</th>
+                                        <th>Rate</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var eventItem in detailedReport)
+                                    {
+                                        <tr>
+                                            <td>@eventItem.Date.ToString("dd/MM/yyyy")</td>
+                                            <td>@eventItem.EventName</td>
+                                            <td>
+                                                <span class="badge @GetEventTypeBadge(eventItem.EventType)">
+                                                    @eventItem.EventType
+                                                </span>
+                                            </td>
+                                            <td>@eventItem.ExpectedAttendance</td>
+                                            <td>@eventItem.ActualAttendance</td>
+                                            <td>
+                                                <span class="badge @GetAttendanceRateBadge(eventItem.AttendanceRate)">
+                                                    @eventItem.AttendanceRate.ToString("F1")%
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (eventItem.AttendanceRate >= 80)
+                                                {
+                                                    <span class="badge bg-success">Excellent</span>
+                                                }
+                                                else if (eventItem.AttendanceRate >= 60)
+                                                {
+                                                    <span class="badge bg-warning">Good</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Poor</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (trainingReport != null)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="mb-0">Training Session Attendance</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Training Type</th>
+                                            <th>Team</th>
+                                            <th>Players</th>
+                                            <th>Present</th>
+                                            <th>Absent</th>
+                                            <th>Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var training in trainingReport)
+                                        {
+                                            <tr>
+                                                <td>@training.SessionDate.ToString("dd/MM/yyyy")</td>
+                                                <td>@training.SessionType</td>
+                                                <td>@training.TeamName</td>
+                                                <td>@training.TotalPlayers</td>
+                                                <td>
+                                                    <span class="badge bg-success">@training.PresentPlayers</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-danger">@training.AbsentPlayers</span>
+                                                </td>
+                                                <td>
+                                                    <div class="progress" style="height: 20px;">
+                                                        <div class="progress-bar @GetAttendanceRateClass(training.AttendanceRate)"
+                                                             style="width: @Math.Min(training.AttendanceRate, 100)%"
+                                                             role="progressbar"
+                                                             aria-valuenow="@training.AttendanceRate"
+                                                             aria-valuemin="0"
+                                                             aria-valuemax="100">
+                                                            @training.AttendanceRate.ToString("F1")%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Charts Section -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Attendance Trends</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="attendanceTrendChart" height="250"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <canvas id="attendanceByTypeChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Load attendance trends data
+            fetch('@Url.Action("GetAttendanceTrends", "Attendance")?months=6')
+                .then(response => response.json())
+                .then(data => {
+                    const trendCtx = document.getElementById('attendanceTrendChart').getContext('2d');
+                    new Chart(trendCtx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(item => item.period),
+                            datasets: [{
+                                label: 'Average Attendance',
+                                data: data.map(item => item.averageAttendance),
+                                borderColor: '#28a745',
+                                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: '6-Month Attendance Trend'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Average Attendance'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                });
+
+            // Load attendance by type data
+            fetch('@Url.Action("GetAttendanceByEventType", "Attendance")')
+                .then(response => response.json())
+                .then(data => {
+                    const typeCtx = document.getElementById('attendanceByTypeChart').getContext('2d');
+                    new Chart(typeCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: data.map(item => item.eventType),
+                            datasets: [{
+                                data: data.map(item => item.totalAttendance),
+                                backgroundColor: [
+                                    '#28a745', // Match - Green
+                                    '#007bff', // Training - Blue
+                                    '#6c757d'  // Other - Gray
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Attendance Distribution by Event Type'
+                                }
+                            }
+                        }
+                    });
+                });
+        });
+    </script>
+}
+
+@functions {
+    private string GetEventTypeBadge(string eventType)
+    {
+        return eventType switch
+        {
+            "Match" => "bg-success",
+            "Training" => "bg-primary",
+            "Other" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetAttendanceRateClass(decimal rate)
+    {
+        if (rate >= 80) return "bg-success";
+        if (rate >= 60) return "bg-warning";
+        return "bg-danger";
+    }
+
+    private string GetAttendanceRateBadge(decimal rate)
+    {
+        if (rate >= 80) return "bg-success";
+        if (rate >= 60) return "bg-warning";
+        return "bg-danger";
+    }
+}
+
+<style>
+    .stat-card {
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: #f8f9fa;
+    }
+
+        .stat-card .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #343a40;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+    .progress {
+        background-color: #e9ecef;
+    }
+
+    .progress-bar {
+        font-size: 0.8em;
+        font-weight: bold;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+    }
+</style>

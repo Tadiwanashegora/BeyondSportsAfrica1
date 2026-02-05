@@ -1,0 +1,407 @@
+﻿@model List<BeyondSportsNamibia.Models.ViewModels.SubStatsViewModel>
+
+@{
+    ViewData["Title"] = "Detailed Selector Scoring";
+}
+
+<style>
+    .section-header {
+        font-weight: bold;
+        margin-top: 15px;
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 5px;
+    }
+
+    .fitness-section {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .skills-section {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .intelligence-section {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .attitude-section {
+        background-color: #cfe2ff;
+        color: #084298;
+    }
+
+    .potential-section {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+
+    .player-card {
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .player-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+    }
+
+    .selector-section {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .score-input {
+        max-width: 100px;
+    }
+
+    .info-badge {
+        display: inline-block;
+        background-color: rgba(255,255,255,0.2);
+        padding: 5px 10px;
+        border-radius: 15px;
+        margin-right: 10px;
+        font-size: 0.9em;
+    }
+
+    .coach-section {
+        background-color: #fff8e1;
+        border-color: #ffc107 !important;
+    }
+</style>
+
+<div class="container-fluid">
+    <h2 class="mb-4">
+        <i class="fas fa-chart-line"></i> Detailed Assessment Scoring
+    </h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="SubmitDetailedSelectorScores" method="post" id="scoringForm">
+        @Html.AntiForgeryToken()
+
+        @for (int playerIndex = 0; playerIndex < Model.Count; playerIndex++)
+        {
+            var player = Model[playerIndex];
+
+            <input type="hidden" name="assessmentIds[@playerIndex]" value="@player.AssessmentId" />
+
+            <div class="player-card">
+                <div class="player-header">
+                    <h3 class="mb-2">
+                        <i class="fas fa-user-circle"></i> @player.PlayerName
+                    </h3>
+                    <div>
+                        <span class="info-badge"><i class="fas fa-running"></i> @player.PlayerPosition</span>
+                        <span class="info-badge"><i class="fas fa-users"></i> @player.TeamName</span>
+                        <span class="info-badge"><i class="fas fa-child"></i> @player.AgeGroup</span>
+                        <span class="info-badge"><i class="fas fa-calendar"></i> @player.AssessmentDate.ToString("MMM dd, yyyy")</span>
+                        <span class="info-badge"><i class="fas fa-tag"></i> @player.AssessmentType</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Selector Evaluations -->
+                    @if (player.SelectorNumbers != null && player.SelectorNumbers.Any())
+                    {
+                        foreach (var selectorNum in player.SelectorNumbers)
+                        {
+                            <div class="selector-section">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-user-tie"></i> Selector @selectorNum Evaluation
+                                </h5>
+
+                                <!-- FITNESS 20% -->
+                                <div class="section-header fitness-section">
+                                    <i class="fas fa-heartbeat"></i> FITNESS - 20% (Each score 0-10)
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Speed</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].Speed"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Sprint speed, acceleration</small>
+                                    </div>
+
+
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Strength</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].Strength"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Physical power, endurance</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Beep Test</label>
+                                    <input type="number"
+                                           name="detailedScores[@player.AssessmentId][@selectorNum].Beep Test"
+                                           class="form-control score-input"
+                                           min="0" max="10" step="0.1"
+                                           placeholder="0-10"
+                                           required />
+                                    <small class="text-muted">Enduarance</small>
+                                </div>
+                            </div>
+
+                                <!-- INDIVIDUAL SKILLS AND TACTICS 50% -->
+                                <div class="section-header skills-section">
+                                    <i class="fas fa-futbol"></i> INDIVIDUAL SKILLS AND TACTICS - 50% (Each score 0-10)
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Passing</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].Passing"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Accuracy, vision</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Defending</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].Defending"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Tackling, positioning</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Dribbling</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].Dribbling"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Ball control, moves</small>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Possession/Link-up Work</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].PossessionLW"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Ball retention, team play</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Goal Scoring</label>
+                                        <input type="number"
+                                               name="detailedScores[@player.AssessmentId][@selectorNum].GoalScoring"
+                                               class="form-control score-input"
+                                               min="0" max="10" step="0.1"
+                                               placeholder="0-10"
+                                               required />
+                                        <small class="text-muted">Finishing, composure</small>
+                                    </div>
+                                </div>
+
+                                
+                        
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No selectors assigned for this assessment.
+                        </div>
+                    }
+
+                    <!-- Head Coach Evaluation -->
+                    @if (player.HasHeadCoach)
+                    {
+                        <div class="selector-section coach-section">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user-shield"></i> Head Coach Evaluation
+                            </h5>
+
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle"></i> Head Coach scores are on a 0-15 scale for each category (total 75 points)
+                            </div>
+
+                           
+                                <div class="col-md-4">
+                                    <label class="form-label">Game Intelligence (0-15)</label>
+                                    <input type="number"
+                                           name="headCoachScores[@player.AssessmentId].GameIntelligenceScore"
+                                           class="form-control score-input"
+                                           min="0" max="15" step="0.1"
+                                           placeholder="0-15" />
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Attitude (0-15)</label>
+                                    <input type="number"
+                                           name="headCoachScores[@player.AssessmentId].AttitudeScore"
+                                           class="form-control score-input"
+                                           min="0" max="15" step="0.1"
+                                           placeholder="0-15" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Potential (0-15)</label>
+                                    <input type="number"
+                                           name="headCoachScores[@player.AssessmentId].PotentialScore"
+                                           class="form-control score-input"
+                                           min="0" max="15" step="0.1"
+                                           placeholder="0-15" />
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label class="form-label">Coach Comments</label>
+                                    <textarea name="headCoachScores[@player.AssessmentId].Comments"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Additional comments from head coach..."></textarea>
+                                </div>
+                            </div>
+                        
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> No players found for detailed scoring.
+            </div>
+        }
+
+        @if (Model.Any())
+        {
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-save"></i> Submit All Detailed Scores
+                </button>
+                <a asp-action="Index" class="btn btn-secondary btn-lg px-5 ms-3">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        }
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('#scoringForm').on('submit', function(e) {
+                let isValid = true;
+                let emptyFields = [];
+
+                // Check all required inputs
+                $('input[required][type="number"]').each(function() {
+                    const value = $(this).val().trim();
+                    const min = parseFloat($(this).attr('min') || 0);
+                    const max = parseFloat($(this).attr('max') || 10);
+
+                    if (value === '' || isNaN(value) || parseFloat(value) < min || parseFloat(value) > max) {
+                        emptyFields.push($(this).closest('.col-md-6, .col-md-4, .col-12').find('label').text().trim());
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+
+                    // Scroll to first invalid field
+                    $('input.is-invalid').first().focus();
+
+                    // Show detailed error message
+                    let errorMsg = 'Please fix the following issues:\n\n';
+                    if (emptyFields.length > 0) {
+                        errorMsg += 'Missing or invalid scores for: ' + emptyFields.slice(0, 5).join(', ');
+                        if (emptyFields.length > 5) {
+                            errorMsg += ' and ' + (emptyFields.length - 5) + ' more fields';
+                        }
+                    }
+
+                    alert(errorMsg);
+                    return false;
+                }
+
+                // Confirm submission
+                if (!confirm('Are you sure you want to submit all scores? This action cannot be undone.')) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Show loading state
+                const submitBtn = $(this).find('button[type="submit"]');
+                submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
+            });
+
+            // Real-time validation
+            $('.score-input').on('blur', function() {
+                const value = $(this).val().trim();
+                const min = parseFloat($(this).attr('min') || 0);
+                const max = parseFloat($(this).attr('max') || 10);
+
+                if (value === '' || isNaN(value) || parseFloat(value) < min || parseFloat(value) > max) {
+                    $(this).addClass('is-invalid');
+                    const label = $(this).closest('.col-md-6, .col-md-4, .col-12').find('label').text().trim();
+                    $(this).siblings('.invalid-feedback').remove();
+                    $(this).after('<div class="invalid-feedback">Please enter a value between ' + min + ' and ' + max + '</div>');
+                } else {
+                    $(this).removeClass('is-invalid');
+                    $(this).siblings('.invalid-feedback').remove();
+                }
+            });
+
+            // Add input validation for numeric fields
+            $('.score-input').on('input', function() {
+                // Allow only numbers and one decimal point
+                $(this).val($(this).val().replace(/[^0-9.]/g, ''));
+
+                // Ensure only one decimal point
+                const val = $(this).val();
+                if ((val.match(/\./g) || []).length > 1) {
+                    $(this).val(val.substr(0, val.lastIndexOf('.')));
+                }
+            });
+        });
+    </script>
+}

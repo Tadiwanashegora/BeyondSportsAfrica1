@@ -1,0 +1,127 @@
+﻿@using BeyondSportsNamibia.Controllers
+@using BeyondSportsNamibia.Models.ViewModels
+@model PaginatedList<TeamViewModel>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Teams</h1>
+        <a asp-action="Create" class="btn btn-primary">Create New Team</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <form method="get" class="form-inline">
+                <div class="form-group mr-3">
+                    <input type="text" name="searchString" value="@ViewData["CurrentFilter"]"
+                           class="form-control" placeholder="Search teams..." />
+                </div>
+                <div class="form-group mr-3">
+                    <select name="ageGroupFilter" class="form-control" onchange="this.form.submit()">
+                        <option value="">All Age Groups</option>
+                        @foreach (SelectListItem ageGroupItem in (IEnumerable<SelectListItem>)ViewBag.AgeGroups ?? Enumerable.Empty<SelectListItem>())
+                        {
+                            var isSelected = ageGroupItem.Value == (ViewData["AgeGroupFilter"]?.ToString() ?? "");
+                            <option value="@ageGroupItem.Value" selected="@(isSelected ? "selected" : null)">
+                                @ageGroupItem.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary mr-2">Search</button>
+                <a asp-action="Index" class="btn btn-secondary">Clear</a>
+            </form>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Team Name</th>
+                            <th>Age Group</th>
+                            <th>Division</th>
+                            <th>Coach</th>
+                            <th>Players</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.TeamName</strong>
+                                    @if (!item.IsActive)
+                                    {
+                                        <span class="badge badge-secondary ml-2">Inactive</span>
+                                    }
+                                </td>
+                                <td>@item.AgeGroup</td>
+                                <td>@item.Division</td>
+                                <td>@item.CoachName</td>
+                                <td>
+                                    <span class="badge badge-info">@item.PlayerCount players</span>
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                                    <a asp-action="Roster" asp-route-id="@item.Id" class="btn btn-sm btn-success">Roster</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @{
+                var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+                var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+            }
+
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @prevDisabled">
+                        <a asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageIndex - 1)"
+                           asp-route-searchString="@ViewData["CurrentFilter"]"
+                           asp-route-ageGroupFilter="@ViewData["AgeGroupFilter"]"
+                           class="page-link">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                            <a asp-action="Index"
+                               asp-route-pageNumber="@i"
+                               asp-route-searchString="@ViewData["CurrentFilter"]"
+                               asp-route-ageGroupFilter="@ViewData["AgeGroupFilter"]"
+                               class="page-link">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @nextDisabled">
+                        <a asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageIndex + 1)"
+                           asp-route-searchString="@ViewData["CurrentFilter"]"
+                           asp-route-ageGroupFilter="@ViewData["AgeGroupFilter"]"
+                           class="page-link">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,224 @@
+﻿@using BeyondSportsNamibia.Controllers
+@using BeyondSportsNamibia.Models.ViewModels
+@model PaginatedList<TournamentViewModel>
+
+@{
+    ViewData["Title"] = "Tournaments";
+    var currentTenantId = ViewBag.CurrentTenantId as int? ?? 0;
+    var isAdmin = User.IsInRole("Admin");
+    var isOrg = User.IsInRole("Organisation");
+}
+
+<h1>Tournaments</h1>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <select name="statusFilter" class="form-control">
+                            <option value="">All Statuses</option>
+                            @foreach (var status in ViewBag.StatusOptions as List<SelectListItem>)
+                            {
+                                <option value="@status.Value" selected="@(ViewData["StatusFilter"]?.ToString() == status.Value)">
+                                    @status.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a asp-action="Index" class="btn btn-secondary">Reset</a>
+                    </div>
+                    <div class="col-md-7 text-end">
+                        @* Only Admins or Organisations can Create *@
+                        @if (isAdmin || isOrg)
+                        {
+                            <a asp-action="Create" class="btn btn-success">Create New Tournament</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @foreach (var tournament in Model)
+    {
+        var isOwnerOrAdmin = isAdmin || (isOrg && tournament.TenantId == currentTenantId);
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 tournament-card @GetStatusClass(tournament.Status)">
+                <div class="card-header @GetStatusHeaderClass(tournament.Status)">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">@tournament.TournamentName</h5>
+                        <span class="badge @GetStatusBadgeClass(tournament.Status)">@tournament.Status</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="tournament-info">
+                        <p class="mb-2">
+                            <i class="fas fa-trophy me-2"></i>
+                            <strong>Type:</strong> @tournament.TournamentType
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-users me-2"></i>
+                            <strong>Age Group:</strong> @tournament.AgeGroup
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-calendar me-2"></i>
+                            <strong>Date:</strong> @tournament.StartDate.ToString("dd MMM") - @tournament.EndDate.ToString("dd MMM yyyy")
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            <strong>Venue:</strong> @tournament.Venue
+                        </p>
+                        @if (!string.IsNullOrEmpty(tournament.WinnerTeam))
+                        {
+                            <p class="mb-0">
+                                <i class="fas fa-crown me-2 text-warning"></i>
+                                <strong>Winner:</strong> @tournament.WinnerTeam
+                            </p>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a asp-action="Details" asp-route-id="@tournament.Id" class="btn btn-sm btn-info">View</a>
+
+                        @* Edit only for owner org or admin *@
+                        @if (isOwnerOrAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@tournament.Id" class="btn btn-sm btn-warning">Edit</a>
+                        }
+
+                        @* Groups visible to everyone *@
+                        <a asp-action="Groups" asp-route-id="@tournament.Id" class="btn btn-sm btn-primary">Groups</a>
+
+                        @* Bracket restricted to owner/admin *@
+                        @if (isOwnerOrAdmin)
+                        {
+                            <a asp-action="Bracket" asp-route-id="@tournament.Id" class="btn btn-sm btn-success">Bracket</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h4>No Tournaments Found</h4>
+        <p>No tournaments match the selected filters. Try changing the status filter or create a new tournament.</p>
+    </div>
+}
+
+@{
+    var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+}
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @prevDisabled">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex - 1)"
+               asp-route-statusFilter="@ViewData["StatusFilter"]">
+                Previous
+            </a>
+        </li>
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pageNumber="@i"
+                   asp-route-statusFilter="@ViewData["StatusFilter"]">
+                    @i
+                </a>
+            </li>
+        }
+        <li class="page-item @nextDisabled">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex + 1)"
+               asp-route-statusFilter="@ViewData["StatusFilter"]">
+                Next
+            </a>
+        </li>
+    </ul>
+</nav>
+
+@functions {
+    private string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "Upcoming" => "border-primary",
+            "Active" => "border-success",
+            "Completed" => "border-secondary",
+            _ => ""
+        };
+    }
+
+    private string GetStatusHeaderClass(string status)
+    {
+        return status switch
+        {
+            "Upcoming" => "bg-primary text-white",
+            "Active" => "bg-success text-white",
+            "Completed" => "bg-secondary text-white",
+            _ => ""
+        };
+    }
+
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Upcoming" => "bg-primary",
+            "Active" => "bg-success",
+            "Completed" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<style>
+    .tournament-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-width: 2px;
+    }
+
+        .tournament-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+    .tournament-info p {
+        margin-bottom: 0.5rem;
+    }
+
+    .tournament-info i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .card-footer .btn-group .btn {
+        border-radius: 0;
+    }
+
+        .card-footer .btn-group .btn:first-child {
+            border-top-left-radius: 0.25rem;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .card-footer .btn-group .btn:last-child {
+            border-top-right-radius: 0.25rem;
+            border-bottom-right-radius: 0.25rem;
+        }
+</style>

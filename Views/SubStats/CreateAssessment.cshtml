@@ -1,0 +1,340 @@
+﻿@{
+    ViewData["Title"] = "Create Assessment";
+}
+
+<div class="container mt-4">
+    <h2>Create New Assessment</h2>
+    <hr />
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Please correct the following errors:</h5>
+            <hr>
+            <ul class="mb-0">
+                @foreach (var state in ViewData.ModelState)
+                {
+                    foreach (var error in state.Value.Errors)
+                    {
+                        <li><strong>@state.Key:</strong> @error.ErrorMessage</li>
+                    }
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="CreateAssessment" method="post" id="assessmentForm">
+        @Html.AntiForgeryToken()
+
+        <!-- Team Selection -->
+        <div class="mb-3">
+            <label class="form-label">
+                <i class="bi bi-people-fill"></i> Team *
+            </label>
+            <select class="form-select" id="teamSelect" name="teamId" required>
+                <option value="">-- Select Team --</option>
+                @if (ViewBag.Teams != null)
+                {
+                    foreach (var team in ViewBag.Teams)
+                    {
+                        <option value="@team.Value">@team.Text</option>
+                    }
+                }
+                else
+                {
+                    <option value="">No teams available</option>
+                }
+            </select>
+            <div class="invalid-feedback">Please select a team.</div>
+        </div>
+
+        <!-- Player Selection -->
+        <div class="mb-3">
+            <label class="form-label">
+                <i class="bi bi-person-fill"></i> Select Players *
+            </label>
+            <p class="text-muted small">Select one or more players from the team</p>
+
+            <div class="mb-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllBtn" disabled>
+                    <i class="bi bi-check-all"></i> Select All
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllBtn" disabled>
+                    <i class="bi bi-x-circle"></i> Clear All
+                </button>
+            </div>
+
+            <div id="playersList" class="border rounded p-3" style="min-height: 100px; max-height: 400px; overflow-y: auto;">
+                <p class="text-muted text-center">Please select a team first</p>
+            </div>
+            <div class="text-danger small mt-1" id="playersError"></div>
+        </div>
+
+        <!-- Assessment Type & Date Row -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">
+                    <i class="bi bi-list-check"></i> Assessment Type *
+                </label>
+                <select class="form-select" name="assessmentType" required>
+                    <option value="">-- Select Type --</option>
+                    @if (ViewBag.AssessmentTypes != null)
+                    {
+                        foreach (var type in ViewBag.AssessmentTypes)
+                        {
+                            <option value="@type.Value">@type.Text</option>
+                        }
+                    }
+                </select>
+                <div class="invalid-feedback">Please select an assessment type.</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">
+                    <i class="bi bi-calendar"></i> Assessment Date *
+                </label>
+                <input type="date" class="form-control" name="assessmentDate"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                <div class="invalid-feedback">Please select a date.</div>
+            </div>
+        </div>
+
+        <!-- Number of Selectors & Head Coach Row -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">
+                    <i class="bi bi-person-badge"></i> Number of Selectors *
+                </label>
+                <input type="number" class="form-control" name="numberOfSelectors"
+                       min="1" max="7" value="1" required />
+                <div class="form-text">Enter a number between 1 and 7</div>
+                <div class="invalid-feedback">Please enter a valid number (1-7).</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label d-block">
+                    <i class="bi bi-star-fill"></i> Head Coach Scoring
+                </label>
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox"
+                           name="hasHeadCoach" id="hasHeadCoach" value="true" />
+                    <label class="form-check-label" for="hasHeadCoach">
+                        Include Head Coach Assessment (75% weight)
+                    </label>
+                </div>
+                <div class="form-text">
+                    When enabled, selectors contribute 25% and head coach contributes 75% to the final score.
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-3">
+            <label class="form-label">
+                <i class="bi bi-journal-text"></i> Notes
+            </label>
+            <textarea class="form-control" name="notes" rows="3"
+                      placeholder="Additional notes about this assessment (optional)..."></textarea>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <i class="bi bi-save"></i> Create Assessment
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            console.log('CreateAssessment page loaded');
+
+            // Load players when team is selected
+            $('#teamSelect').change(function() {
+                const teamId = $(this).val();
+                const playersList = $('#playersList');
+
+                console.log('Team selected:', teamId);
+
+                // Reset error message and buttons
+                $('#playersError').text('');
+                $('#selectAllBtn, #clearAllBtn').prop('disabled', true);
+
+                if (!teamId) {
+                    playersList.html('<p class="text-muted text-center">Please select a team first</p>');
+                    return;
+                }
+
+                // Show loading
+                playersList.html(`
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading players...</p>
+                    </div>
+                `);
+
+                // Fetch players
+                $.ajax({
+                    url: '@Url.Action("GetPlayersByTeam", "SubStats")',
+                    type: 'GET',
+                    data: { teamId: teamId },
+                    success: function(data) {
+                        console.log('Players response:', data);
+
+                        if (data.error) {
+                            console.error('Error from server:', data.error, data.details);
+                            playersList.html(`
+                                <div class="alert alert-danger mb-0">
+                                    <strong>${data.error}</strong><br>
+                                    ${data.details || ''}
+                                </div>
+                            `);
+                            $('#playersError').text(data.details || 'Failed to load players');
+                            return;
+                        }
+
+                        if (!data || data.length === 0) {
+                            playersList.html(`
+                                <div class="alert alert-info mb-0">
+                                    <i class="bi bi-info-circle"></i> No active players found in this team
+                                </div>
+                            `);
+                            return;
+                        }
+
+                        // Build player checkboxes
+                        let html = '<div class="row">';
+                        data.forEach(function(player) {
+                            html += `
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input player-checkbox"
+                                               type="checkbox"
+                                               value="${player.id}"
+                                               id="player_${player.id}"
+                                               name="playerIds">
+                                        <label class="form-check-label" for="player_${player.id}">
+                                            ${player.name}
+                                            <span class="badge bg-secondary">${player.position}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+
+                        playersList.html(html);
+
+                        // Enable buttons
+                        $('#selectAllBtn, #clearAllBtn').prop('disabled', false);
+
+                        console.log('Loaded', data.length, 'players');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX error:', status, error);
+                        console.error('Response:', xhr.responseText);
+
+                        playersList.html(`
+                            <div class="alert alert-danger mb-0">
+                                <strong>Error loading players</strong><br>
+                                Status: ${status}<br>
+                                Error: ${error}<br>
+                                Please try again or contact support.
+                            </div>
+                        `);
+                        $('#playersError').text('Failed to load players. Please try again.');
+                    }
+                });
+            });
+
+            // Select All button
+            $('#selectAllBtn').click(function() {
+                console.log('Select All clicked');
+                $('.player-checkbox').prop('checked', true);
+                $('#playersError').text('');
+            });
+
+            // Clear All button
+            $('#clearAllBtn').click(function() {
+                console.log('Clear All clicked');
+                $('.player-checkbox').prop('checked', false);
+            });
+
+            // Form validation
+            $('#assessmentForm').submit(function(e) {
+                console.log('Form submitted');
+
+                const teamId = $('#teamSelect').val();
+                const checkedPlayers = $('.player-checkbox:checked').length;
+                const assessmentType = $('select[name="assessmentType"]').val();
+                const numberOfSelectors = $('input[name="numberOfSelectors"]').val();
+
+                console.log('Validation - TeamId:', teamId);
+                console.log('Validation - Checked players:', checkedPlayers);
+                console.log('Validation - Assessment type:', assessmentType);
+                console.log('Validation - Number of selectors:', numberOfSelectors);
+
+                // Reset validation
+                $('#playersError').text('');
+                $('.is-invalid').removeClass('is-invalid');
+
+                let isValid = true;
+
+                // Validate team selection
+                if (!teamId) {
+                    e.preventDefault();
+                    $('#teamSelect').addClass('is-invalid');
+                    alert('Please select a team');
+                    isValid = false;
+                }
+
+                // Validate player selection
+                if (checkedPlayers === 0) {
+                    e.preventDefault();
+                    $('#playersError').text('Please select at least one player');
+                    alert('Please select at least one player');
+                    isValid = false;
+                }
+
+                // Validate assessment type
+                if (!assessmentType) {
+                    e.preventDefault();
+                    $('select[name="assessmentType"]').addClass('is-invalid');
+                    alert('Please select an assessment type');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    return false;
+                }
+
+                // Show loading state
+                $('#submitBtn').prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> Creating...');
+                console.log('Form validation passed, submitting...');
+
+                return true;
+            });
+
+            // Remove is-invalid class when user makes changes
+            $('#teamSelect, select[name="assessmentType"]').change(function() {
+                $(this).removeClass('is-invalid');
+            });
+        });
+    </script>
+}

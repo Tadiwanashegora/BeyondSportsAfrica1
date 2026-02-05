@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "Player Comparison";
+}
+
+<h1>Player Comparison</h1>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="PlayerComparison" method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <select name="player1Id" class="form-control" id="player1Select">
+                            <option value="">Select First Player</option>
+                            @foreach (var player in ViewBag.Players as List<SelectListItem>)
+                            {
+                                <option value="@player.Value">@player.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="player2Id" class="form-control" id="player2Select">
+                            <option value="">Select Second Player</option>
+                            @foreach (var player in ViewBag.Players as List<SelectListItem>)
+                            {
+                                <option value="@player.Value">@player.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="season" class="form-control">
+                            <option value="">Current Season</option>
+                            @foreach (var season in ViewBag.Seasons as List<int>)
+                            {
+                                <option value="@season">@season</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Compare</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.Player1 != null && ViewBag.Player2 != null)
+{
+    <!-- This will redirect to PlayerComparisonResult.cshtml -->
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">How to Compare Players</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Step 1: Select Players</h6>
+                            <p>Choose two players from the dropdown menus above. You can compare players from different teams or positions.</p>
+
+                            <h6>Step 2: Select Season</h6>
+                            <p>Choose a specific season to compare, or leave as "Current Season" for the latest data.</p>
+
+                            <h6>Step 3: Click Compare</h6>
+                            <p>View detailed statistics comparison including goals, assists, pass accuracy, and more.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Comparison Metrics</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-futbol text-success"></i>
+                                    <strong>Goals & Assists</strong> - Scoring contributions
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-exchange-alt text-primary"></i>
+                                    <strong>Pass Accuracy</strong> - Passing success rate
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-shield-alt text-warning"></i>
+                                    <strong>Defensive Stats</strong> - Tackles and interceptions
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-running text-danger"></i>
+                                    <strong>Performance Rating</strong> - Overall match rating
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-chart-line text-info"></i>
+                                    <strong>Trend Analysis</strong> - Performance over time
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="text-center">
+                        <h5>Popular Comparisons</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary" onclick="setPopularComparison(1, 2)">
+                                Striker vs Midfielder
+                            </button>
+                            <button type="button" class="btn btn-outline-success" onclick="setPopularComparison(3, 4)">
+                                Defender vs Defender
+                            </button>
+                            <button type="button" class="btn btn-outline-warning" onclick="setPopularComparison(5, 6)">
+                                Goalkeeper Comparison
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function setPopularComparison(player1Id, player2Id) {
+            document.getElementById('player1Select').value = player1Id;
+            document.getElementById('player2Select').value = player2Id;
+        }
+
+        // Auto-populate second player when first is selected (different players)
+        document.getElementById('player1Select').addEventListener('change', function() {
+            const player1Id = this.value;
+            const player2Select = document.getElementById('player2Select');
+
+            if (player1Id) {
+                // Disable the selected player in the second dropdown
+                Array.from(player2Select.options).forEach(option => {
+                    option.disabled = option.value === player1Id;
+                });
+
+                // Select first available option if current selection is disabled
+                if (player2Select.value === player1Id) {
+                    player2Select.value = Array.from(player2Select.options)
+                        .find(opt => !opt.disabled && opt.value !== '')?.value || '';
+                }
+            } else {
+                // Re-enable all options
+                Array.from(player2Select.options).forEach(option => {
+                    option.disabled = false;
+                });
+            }
+        });
+    </script>
+}
+
+<style>
+    .card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+    .btn-group .btn {
+        border-radius: 5px;
+        margin: 0 5px;
+    }
+
+    .list-unstyled li {
+        padding-left: 1.5rem;
+        position: relative;
+    }
+
+        .list-unstyled li i {
+            position: absolute;
+            left: 0;
+            top: 0.2rem;
+        }
+</style>

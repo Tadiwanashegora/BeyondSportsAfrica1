@@ -1,0 +1,978 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Beyond Sports Namibia</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- DataTables CSS (added) -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #34a853;
+            --accent-color: #fbbc05;
+            --danger-color: #ea4335;
+            --dark-color: #202124;
+            --light-color: #f8f9fa;
+            --gray-color: #5f6368;
+            --sidebar-width: 260px;
+            --analysis-color: #8e44ad;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            font-weight: 400;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #2d3748 100%) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: white !important;
+            padding: 0.5rem 0;
+        }
+
+            .navbar-brand i {
+                color: var(--accent-color);
+            }
+
+        .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .navbar-nav .nav-link:hover {
+                color: white !important;
+                transform: translateY(-2px);
+            }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar {
+            background: white;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.05);
+            border-right: 1px solid #eef2f7;
+        }
+
+        .sidebar-sticky {
+            padding: 1.5rem 0;
+        }
+
+        .sidebar .nav-link {
+            color: #5a6c7d;
+            padding: 0.8rem 1.5rem;
+            margin: 0.2rem 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+            .sidebar .nav-link:hover {
+                background: linear-gradient(90deg, rgba(26,115,232,0.1) 0%, rgba(52,168,83,0.1) 100%);
+                color: var(--primary-color);
+                transform: translateX(5px);
+            }
+
+            .sidebar .nav-link.active {
+                background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+                color: white;
+                box-shadow: 0 4px 15px rgba(26,115,232,0.3);
+            }
+
+            .sidebar .nav-link i {
+                width: 24px;
+                font-size: 1.1rem;
+                margin-right: 12px;
+                text-align: center;
+            }
+
+        .sidebar-section-title {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1.5rem 1.5rem 0.5rem;
+            margin-top: 1rem;
+            border-top: 1px solid #eef2f7;
+        }
+
+            .sidebar-section-title:first-child {
+                border-top: none;
+            }
+
+        .content {
+            padding: 2rem;
+            min-height: calc(100vh - 120px);
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1.2rem 1.5rem;
+            border: none;
+        }
+
+            .card-header h5 {
+                margin: 0;
+                font-weight: 600;
+            }
+
+        .badge {
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+        }
+
+        .stats-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+            .stats-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0.5rem 0;
+        }
+
+        .stats-label {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1557b0 100%);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(26,115,232,0.3);
+            }
+
+        .btn-analysis {
+            background: linear-gradient(135deg, var(--analysis-color) 0%, #6c3483 100%);
+            color: white;
+        }
+
+            .btn-analysis:hover {
+                background: linear-gradient(135deg, #7d3c98 0%, #5b2c6f 100%);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(142, 68, 173, 0.3);
+            }
+
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+
+            .footer a {
+                color: rgba(255,255,255,0.8);
+                text-decoration: none;
+                transition: color 0.3s ease;
+            }
+
+                .footer a:hover {
+                    color: white;
+                }
+
+        /* Mobile responsive */
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                position: fixed;
+                z-index: 1050;
+                height: 100vh;
+                top: 0;
+                width: var(--sidebar-width);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .mobile-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+            }
+
+                .mobile-menu-overlay.show {
+                    display: block;
+                }
+        }
+
+        /* Role badges */
+        .role-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .bg-admin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-organisation {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .bg-player {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .bg-analysis {
+            background: linear-gradient(135deg, var(--analysis-color) 0%, #6c3483 100%);
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .action-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            }
+
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Analysis specific styles */
+        .analysis-section .nav-link {
+            color: #5a6c7d;
+        }
+
+            .analysis-section .nav-link:hover {
+                background: linear-gradient(90deg, rgba(142,68,173,0.1) 0%, rgba(108,52,131,0.1) 100%);
+                color: var(--analysis-color);
+            }
+
+            .analysis-section .nav-link.active {
+                background: linear-gradient(90deg, var(--analysis-color) 0%, #6c3483 100%);
+            }
+
+        .analysis-icon {
+            color: var(--analysis-color);
+        }
+
+        /* Video stream status indicators */
+        .stream-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background-color: var(--secondary-color);
+            box-shadow: 0 0 10px rgba(52,168,83,0.5);
+        }
+
+        .status-inactive {
+            background-color: var(--gray-color);
+        }
+
+        .status-processing {
+            background-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(251,188,5,0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+
+    @RenderSection("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileOverlay"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <!-- Mobile menu toggle -->
+            <button class="navbar-toggler d-lg-none" type="button" id="sidebarToggle" style="border: none; background: rgba(255,255,255,0.1);">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <i class="fas fa-futbol me-2"></i>
+                <strong>Beyond Sports Namibia</strong>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2 fs-5"></i>
+                                <div class="d-flex flex-column">
+                                    <span class="fw-medium">@User.Identity.Name</span>
+                                    <small>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <span class="badge bg-admin">Administrator</span>
+                                        }
+                                        else if (User.IsInRole("Organisation"))
+                                        {
+                                            <span class="badge bg-organisation">Organisation</span>
+                                        }
+                                        else if (User.IsInRole("Player"))
+                                        {
+                                            <span class="badge bg-player">Player</span>
+                                        }
+                                    </small>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" style="min-width: 220px;">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <i class="fas fa-user-circle me-2 text-primary"></i>
+                                        <span>My Profile</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                        <i class="fas fa-cog me-2 text-secondary"></i>
+                                        <span>Settings</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" asp-controller="Account" asp-action="Logout" style="display: inline;">
+                                        <button type="submit" class="dropdown-item d-flex align-items-center">
+                                            <i class="fas fa-sign-out-alt me-2 text-danger"></i>
+                                            <span>Logout</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light ms-2" asp-area="" asp-controller="Account" asp-action="Login">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary ms-2" asp-area="" asp-controller="Account" asp-action="Register">
+                                <i class="fas fa-user-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid flex-grow-1">
+        <div class="row h-100">
+            <!-- Sidebar -->
+            <nav class="col-lg-2 d-lg-block sidebar" id="sidebar">
+                <div class="sidebar-sticky">
+                    <ul class="nav flex-column">
+                        <!-- Dashboard - Everyone -->
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                               asp-controller="Dashboard" asp-action="Index">
+                                <i class="fas fa-tachometer-alt"></i>Dashboard
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("Organisation"))
+                        {
+                            <!-- Management Section - Admin & Organisation -->
+                            <div class="sidebar-section-title">Management</div>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Players" ? "active" : "")"
+                                   asp-controller="Players" asp-action="Index">
+                                    <i class="fas fa-users"></i>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <text>All Players</text>
+                                    }
+                                    else
+                                    {
+                                        <text>My Players</text>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Teams" ? "active" : "")"
+                                   asp-controller="Teams" asp-action="Index">
+                                    <i class="fas fa-tshirt"></i>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <text>All Teams</text>
+                                    }
+                                    else
+                                    {
+                                        <text>My Teams</text>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Player"))
+                        {
+                            <!-- My Info Section - Player Only -->
+                            <div class="sidebar-section-title">My Info</div>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Players" && ViewContext.RouteData.Values["action"]?.ToString() == "MyProfile" ? "active" : "")"
+                                   asp-controller="Players" asp-action="MyProfile">
+                                    <i class="fas fa-user"></i>My Profile
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Teams" && ViewContext.RouteData.Values["action"]?.ToString() == "MyTeams" ? "active" : "")"
+                                   asp-controller="Teams" asp-action="MyTeams">
+                                    <i class="fas fa-tshirt"></i>My Teams
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Hockey Analysis Section - Admin & Organisation Only -->
+                        @if (User.IsInRole("Admin") || User.IsInRole("Organisation"))
+                        {
+                            <div class="sidebar-section-title analysis-section">
+                                <i class="fas fa-video me-1 analysis-icon"></i> Hockey Analysis
+                            </div>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Analysis" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                                   asp-controller="Analysis" asp-action="Dashboard">
+                                    <i class="fas fa-tv analysis-icon"></i>Analysis Dashboard
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Analysis" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                                   asp-controller="Analysis" asp-action="Index">
+                                    <i class="fas fa-chart-line analysis-icon"></i>Tagging Window 
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Analysis" && ViewContext.RouteData.Values["action"]?.ToString() == "Live" ? "active" : "")"
+                                   asp-controller="Analysis" asp-action="Live">
+                                    <i class="fas fa-broadcast-tower analysis-icon"></i>Live Analysis
+                                </a>
+                            </li>
+                       
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LiveStream" ? "active" : "")"
+                                   asp-controller="LiveStream" asp-action="Index">
+                                    <i class="fas fa-stream analysis-icon"></i> View Analysis
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Competitions Section - Everyone -->
+                        <div class="sidebar-section-title">Competitions</div>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Matches" ? "active" : "")"
+                               asp-controller="Matches" asp-action="Index">
+                                <i class="fas fa-futbol"></i>Matches
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Leagues" ? "active" : "")"
+                               asp-controller="Leagues" asp-action="Index">
+                                <i class="fas fa-trophy"></i>Leagues
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span class="badge bg-primary badge-sm ms-1" style="font-size: 0.65rem;">Manage</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tournaments" ? "active" : "")"
+                               asp-controller="Tournaments" asp-action="Index">
+                                <i class="fas fa-medal"></i>Tournaments
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span class="badge bg-primary badge-sm ms-1" style="font-size: 0.65rem;">Manage</span>
+                                }
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("Organisation"))
+                        {
+                            <!-- Team Operations - Admin & Organisation -->
+                            <div class="sidebar-section-title">Team Operations</div>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Training" ? "active" : "")"
+                                   asp-controller="Training" asp-action="Calendar">
+                                    <i class="fas fa-running"></i>Training
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" ? "active" : "")"
+                                   asp-controller="Attendance" asp-action="Index">
+                                    <i class="fas fa-clipboard-check"></i>Attendance
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Injuries" ? "active" : "")"
+                                   asp-controller="Injuries" asp-action="Index">
+                                    <i class="fas fa-user-injured"></i>Injuries
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SubStats" ? "active" : "")"
+                                   asp-controller="SubStats" asp-action="Index">
+                                    <i class="fas fa-chart-bar"></i>Advanced Stats
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Player"))
+                        {
+                            <!-- My Performance - Player Only -->
+                            <div class="sidebar-section-title">My Performance</div>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Training" && ViewContext.RouteData.Values["action"]?.ToString() == "MySchedule" ? "active" : "")"
+                                   asp-controller="Training" asp-action="MySchedule">
+                                    <i class="fas fa-running"></i>My Training
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Stats" && ViewContext.RouteData.Values["action"]?.ToString() == "MyStats" ? "active" : "")"
+                                   asp-controller="Stats" asp-action="MyStats">
+                                    <i class="fas fa-chart-line"></i>My Statistics
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Injuries" && ViewContext.RouteData.Values["action"]?.ToString() == "MyInjuries" ? "active" : "")"
+                                   asp-controller="Injuries" asp-action="MyInjuries">
+                                    <i class="fas fa-user-injured"></i>My Injuries
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SubStats" ? "active" : "")"
+                                   asp-controller="SubStats" asp-action="Index">
+                                    <i class="fas fa-chart-bar"></i>Advanced Stats
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Statistics Section - Everyone -->
+                        <div class="sidebar-section-title">Statistics</div>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Stats" && ViewContext.RouteData.Values["action"]?.ToString() == "PlayerStats" ? "active" : "")"
+                               asp-controller="Stats" asp-action="PlayerStats">
+                                <i class="fas fa-chart-line"></i>Player Stats
+                            </a>
+                        </li>
+                       
+                    </ul>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Organisation"))
+                    {
+                        <!-- Reports Section - Admin & Organisation -->
+                        <div class="sidebar-section-title">Reports & Exports</div>
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Training" asp-action="Reports">
+                                    <i class="fas fa-chart-bar"></i>Training Reports
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Attendance" asp-action="Reports">
+                                    <i class="fas fa-file-alt"></i>Attendance Reports
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Stats" asp-action="ExportStats">
+                                    <i class="fas fa-download"></i>Export Data
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Analysis" asp-action="Index">
+                                    <i class="fas fa-file-export analysis-icon"></i>Export Analysis
+                                </a>
+                            </li>
+                        </ul>
+                    }
+
+                    <!-- User Role Info at Bottom -->
+                    <div class="px-3 mt-4 pt-3 border-top">
+                        <small class="text-muted d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <div>
+                                <div>Logged in as</div>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span class="text-primary fw-bold">Administrator</span>
+                                }
+                                else if (User.IsInRole("Organisation"))
+                                {
+                                    <span class="text-danger fw-bold">Organisation</span>
+                                }
+                                else if (User.IsInRole("Player"))
+                                {
+                                    <span class="text-success fw-bold">Player</span>
+                                }
+                            </div>
+                        </small>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main role="main" class="col-lg-10 px-lg-4 content">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="fas fa-check-circle me-3 fs-4"></i>
+                        <div class="flex-grow-1">
+                            @TempData["SuccessMessage"]
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-circle me-3 fs-4"></i>
+                        <div class="flex-grow-1">
+                            @TempData["ErrorMessage"]
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="fas fa-info-circle me-3 fs-4"></i>
+                        <div class="flex-grow-1">
+                            @TempData["InfoMessage"]
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; @DateTime.Now.Year - Beyond Sports Namibia. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="#" class="text-decoration-none me-3">Privacy Policy</a>
+                    <a href="#" class="text-decoration-none me-3">Terms of Service</a>
+                    <a href="#" class="text-decoration-none">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <!-- DataTables JS (must be after jQuery) -->
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+    <!-- SignalR client (must be available before any page script that references signalR) -->
+    <script src="https://cdn.jsdelivr.net/npm/microsoft/signalr@8.0.0/dist/browser/signalr.min.js"></script>
+
+  <!-- Validation Scripts -->
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        // Initialize Select2
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+
+        // Mobile sidebar toggle
+        $(document).ready(function() {
+            $('#sidebarToggle').on('click', function() {
+                $('#sidebar').toggleClass('show');
+                $('#mobileOverlay').toggleClass('show');
+            });
+
+            // Close sidebar when clicking overlay
+            $('#mobileOverlay').on('click', function() {
+                $('#sidebar').removeClass('show');
+                $('#mobileOverlay').removeClass('show');
+            });
+
+            // Close sidebar when clicking a link on mobile
+            if ($(window).width() < 992) {
+                $('#sidebar .nav-link').on('click', function() {
+                    $('#sidebar').removeClass('show');
+                    $('#mobileOverlay').removeClass('show');
+                });
+            }
+
+            // Update sidebar behavior on window resize
+            $(window).on('resize', function() {
+                if ($(window).width() >= 992) {
+                    $('#sidebar').removeClass('show');
+                    $('#mobileOverlay').removeClass('show');
+                }
+            });
+        });
+
+        // Add active class to current page in sidebar
+        $(document).ready(function() {
+            var currentPath = window.location.pathname;
+            $('#sidebar .nav-link').each(function() {
+                var linkPath = $(this).attr('href');
+                if (linkPath && currentPath.includes(linkPath.split('/')[1])) {
+                    $(this).addClass('active');
+                }
+            });
+        });
+
+        // Initialize SignalR connection for analysis updates
+        $(document).ready(function() {
+            // Guard: ensure signalR script loaded
+            if (typeof signalR === "undefined") {
+                console.warn("SignalR client not loaded. Real-time updates will be disabled until the library loads.");
+                return;
+            }
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/analysisHub")
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+
+            connection.on("StreamCreated", (stream) => {
+                console.log("New stream created:", stream);
+                showNotification("New video stream created: " + (stream.name ?? stream.Name), "success");
+            });
+
+            connection.on("AnalysisUpdate", (data) => {
+                console.log("Analysis update:", data);
+                // Update UI with real-time analysis data
+                updateAnalysisUI(data);
+            });
+
+            connection.on("StreamControl", (action) => {
+                console.log("Stream control action:", action);
+                showNotification("Stream " + action + "ed", "info");
+            });
+
+            connection.start().then(() => {
+                console.info("SignalR connected");
+            }).catch(err => {
+                console.error("SignalR connection error:", err.toString());
+            });
+
+            function showNotification(message, type) {
+                const alertClass = type === 'success' ? 'alert-success' : 'alert-info';
+                const alert = $(`
+                    <div class="alert ${alertClass} alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 1060;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `);
+                $('body').append(alert);
+                setTimeout(() => alert.alert('close'), 5000);
+            }
+
+            function updateAnalysisUI(data) {
+                if (typeof window.updateAnalysisDashboard === 'function') {
+                    window.updateAnalysisDashboard(data);
+                }
+            }
+        });
+
+        // Replace any existing global Select2 init with this.
+        $(document).ready(function () {
+            if ($.fn.select2) {
+                try {
+                    $('.select2-global').select2({
+                        theme: 'bootstrap-5',
+                        width: '100%',
+                        dropdownParent: $('body')
+                    });
+                    console.debug('Select2: global init completed');
+                } catch (ex) {
+                    console.error('Select2 global init failed', ex);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

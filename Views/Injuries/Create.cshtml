@@ -1,0 +1,217 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model InjuryCreateViewModel
+
+@{
+    ViewData["Title"] = "Report New Injury";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Report New Injury</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Player Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label asp-for="PlayerId" class="form-label">Select Player</label>
+                            <select asp-for="PlayerId" class="form-control" required>
+                                <option value="">Select a Player</option>
+                                @foreach (var player in ViewBag.Players as List<SelectListItem>)
+                                {
+                                    <option value="@player.Value">@player.Text</option>
+                                }
+                            </select>
+                            <span asp-validation-for="PlayerId" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Injury Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="InjuryType" class="form-label">Injury Type</label>
+                                    <select asp-for="InjuryType" class="form-control" required>
+                                        <option value="">Select Injury Type</option>
+                                        @foreach (var type in ViewBag.InjuryTypes as List<SelectListItem>)
+                                        {
+                                            <option value="@type.Value">@type.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="InjuryType" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="RecoveryStatus" class="form-label">Initial Recovery Status</label>
+                                    <select asp-for="RecoveryStatus" class="form-control" required>
+                                        <option value="">Select Status</option>
+                                        @foreach (var status in ViewBag.RecoveryStatuses as List<SelectListItem>)
+                                        {
+                                            <option value="@status.Value">@status.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="RecoveryStatus" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="InjuryDate" class="form-label">Injury Date</label>
+                                    <input asp-for="InjuryDate" type="date" class="form-control" required />
+                                    <span asp-validation-for="InjuryDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ExpectedRecoveryDate" class="form-label">Expected Recovery Date</label>
+                                    <input asp-for="ExpectedRecoveryDate" type="date" class="form-control" />
+                                    <span asp-validation-for="ExpectedRecoveryDate" class="text-danger"></span>
+                                    <small class="form-text text-muted">Leave empty if unknown</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="TreatmentNotes" class="form-label">Treatment Notes</label>
+                            <textarea asp-for="TreatmentNotes" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="TreatmentNotes" class="text-danger"></span>
+                            <small class="form-text text-muted">Describe the injury, treatment plan, medication, etc.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">Report Injury</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Injury Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Common Injury Types</h6>
+                    <ul class="small mb-3">
+                        <li><strong>Sprain/Strain:</strong> Ligament or muscle stretch/tear</li>
+                        <li><strong>Fracture:</strong> Broken bone</li>
+                        <li><strong>Concussion:</strong> Head injury</li>
+                        <li><strong>Tendinitis:</strong> Inflammation of tendon</li>
+                    </ul>
+
+                    <h6>Recovery Status</h6>
+                    <ul class="small mb-3">
+                        <li><strong>Active:</strong> Player cannot train or play</li>
+                        <li><strong>Recovering:</strong> Player in rehabilitation</li>
+                        <li><strong>Recovered:</strong> Cleared to return</li>
+                    </ul>
+
+                    <h6>Important Notes</h6>
+                    <ul class="small">
+                        <li>Report injuries promptly</li>
+                        <li>Be specific with injury location</li>
+                        <li>Include all treatment details</li>
+                        <li>Update recovery status regularly</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Quick Player Search</h5>
+                </div>
+                <div class="card-body">
+                    <div class="input-group mb-3">
+                        <input type="text" id="playerSearch" class="form-control" placeholder="Search players...">
+                        <button class="btn btn-outline-secondary" type="button" onclick="searchPlayers()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="playerSearchResults" class="small"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set default injury date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('InjuryDate').value = today;
+
+            // Set expected recovery to 2 weeks from today
+            const twoWeeks = new Date();
+            twoWeeks.setDate(twoWeeks.getDate() + 14);
+            document.getElementById('ExpectedRecoveryDate').value = twoWeeks.toISOString().split('T')[0];
+        });
+
+        function searchPlayers() {
+            const searchTerm = document.getElementById('playerSearch').value;
+            if (searchTerm.length < 2) {
+                document.getElementById('playerSearchResults').innerHTML =
+                    '<div class="alert alert-warning">Enter at least 2 characters</div>';
+                return;
+            }
+
+            fetch('@Url.Action("GetPlayersJson", "Players")?term=' + encodeURIComponent(searchTerm))
+                .then(response => response.json())
+                .then(players => {
+                    const resultsDiv = document.getElementById('playerSearchResults');
+
+                    if (players.length === 0) {
+                        resultsDiv.innerHTML = '<div class="alert alert-info">No players found</div>';
+                        return;
+                    }
+
+                    let html = '<div class="list-group">';
+                    players.forEach(player => {
+                        html += `
+                            <a href="javascript:void(0)" class="list-group-item list-group-item-action"
+                               onclick="selectPlayer(${player.id}, '${player.text}')">
+                                ${player.text}
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+
+                    resultsDiv.innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('playerSearchResults').innerHTML =
+                        '<div class="alert alert-danger">Error searching players</div>';
+                });
+        }
+
+        function selectPlayer(playerId, playerName) {
+            document.getElementById('PlayerId').value = playerId;
+            document.getElementById('playerSearch').value = playerName;
+            document.getElementById('playerSearchResults').innerHTML = '';
+        }
+    </script>
+}

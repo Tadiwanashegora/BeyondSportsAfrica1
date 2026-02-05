@@ -1,0 +1,319 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model InjuryViewModel
+
+@{
+    ViewData["Title"] = "Injury Details";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Injury Details</h1>
+                <div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Injury Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Player:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.PlayerName</strong>
+                            <a asp-action="PlayerInjuries" asp-controller="Injuries" asp-route-playerId="@Model.PlayerId"
+                               class="btn btn-sm btn-outline-info ms-2">View All Injuries</a>
+                        </dd>
+
+                        <dt class="col-sm-3">Injury Type:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge @GetInjuryTypeBadge(Model.InjuryType)">@Model.InjuryType</span>
+                        </dd>
+
+                        <dt class="col-sm-3">Injury Date:</dt>
+                        <dd class="col-sm-9">@Model.InjuryDate.ToString("dd MMMM yyyy")</dd>
+
+                        <dt class="col-sm-3">Expected Recovery:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.ExpectedRecoveryDate.HasValue)
+                            {
+                                <span class="@(Model.ExpectedRecoveryDate < DateTime.Now ? "text-danger" : "text-success")">
+                                    @Model.ExpectedRecoveryDate.Value.ToString("dd MMMM yyyy")
+                                    @if (Model.ExpectedRecoveryDate < DateTime.Now)
+                                    {
+                                        <br />
+                                
+                                        <small class="text-danger">(Overdue by @((DateTime.Now - Model.ExpectedRecoveryDate.Value).Days) days)</small>
+                                    }
+                                    else
+                                    {
+                                        <br />
+                                
+                                        <small class="text-success">(@((Model.ExpectedRecoveryDate.Value - DateTime.Now).Days) days remaining)</small>
+                                    }
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">To be determined</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Recovery Status:</dt>
+                        <dd class="col-sm-9">
+                            @{
+                                var statusBadge = Model.RecoveryStatus switch
+                                {
+                                    "Active" => "danger",
+                                    "Recovering" => "warning",
+                                    "Recovered" => "success",
+                                    _ => "secondary"
+                                };
+                            }
+                            <span class="badge bg-@statusBadge">@Model.RecoveryStatus</span>
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.TreatmentNotes))
+                        {
+                            <dt class="col-sm-3">Treatment Notes:</dt>
+                            <dd class="col-sm-9">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        @Model.TreatmentNotes
+                                    </div>
+                                </div>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Recovery Actions -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Recovery Actions</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecoveryStatus != "Recovered")
+                    {
+                        <div class="alert alert-warning">
+                            <h6>Update Recovery Status</h6>
+                            <p>When the player's recovery progresses, update their status below:</p>
+                            <div class="btn-group" role="group">
+                                @if (Model.RecoveryStatus == "Active")
+                                {
+                                    <button type="button" class="btn btn-warning"
+                                            onclick="updateStatus('Recovering')">
+                                        Mark as Recovering
+                                    </button>
+                                }
+                                <button type="button" class="btn btn-success"
+                                        onclick="updateStatus('Recovered')">
+                                    Mark as Recovered
+                                </button>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <h6><i class="fas fa-check-circle"></i> Injury Recovered</h6>
+                            <p class="mb-0">
+                                This injury has been marked as recovered on
+                                @(Model.ExpectedRecoveryDate?.ToString("dd MMMM yyyy") ?? "unknown date").
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Player Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Player Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="player-avatar">
+                            <i class="fas fa-user-circle fa-4x text-primary"></i>
+                        </div>
+                        <h5 class="mt-2">@Model.PlayerName</h5>
+                    </div>
+
+                    <div class="btn-group-vertical w-100" role="group">
+                        <a asp-action="Details" asp-controller="Players" asp-route-id="@Model.PlayerId"
+                           class="btn btn-outline-primary mb-2">View Player Profile</a>
+                        <a asp-action="PlayerInjuries" asp-route-playerId="@Model.PlayerId"
+                           class="btn btn-outline-info mb-2">View Injury History</a>
+                        <a asp-action="Create" asp-route-playerId="@Model.PlayerId"
+                           class="btn btn-outline-success">Report New Injury</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Injury Statistics -->
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Recovery Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item @(Model.RecoveryStatus == "Recovered" ? "completed" : "active")">
+                            <div class="timeline-date">@Model.InjuryDate.ToString("dd MMM")</div>
+                            <div class="timeline-content">
+                                <strong>Injury Reported</strong><br />
+                                <small>@Model.InjuryType</small>
+                            </div>
+                        </div>
+
+                        @if (Model.RecoveryStatus == "Recovering" || Model.RecoveryStatus == "Recovered")
+                        {
+                            <div class="timeline-item @(Model.RecoveryStatus == "Recovered" ? "completed" : "active")">
+                                <div class="timeline-date">
+                                    @(Model.RecoveryStatus == "Recovered" ? Model.ExpectedRecoveryDate?.ToString("dd MMM") : "Current")
+                                </div>
+                                <div class="timeline-content">
+                                    <strong>Recovery in Progress</strong><br />
+                                    <small>Treatment ongoing</small>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.RecoveryStatus == "Recovered")
+                        {
+                            <div class="timeline-item completed">
+                                <div class="timeline-date">@Model.ExpectedRecoveryDate?.ToString("dd MMM")</div>
+                                <div class="timeline-content">
+                                    <strong>Fully Recovered</strong><br />
+                                    <small>Cleared to play</small>
+                                </div>
+                            </div>
+                        }
+                        else if (Model.ExpectedRecoveryDate.HasValue)
+                        {
+                            <div class="timeline-item future">
+                                <div class="timeline-date">@Model.ExpectedRecoveryDate.Value.ToString("dd MMM")</div>
+                                <div class="timeline-content">
+                                    <strong>Expected Recovery</strong><br />
+                                    <small>Target date</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatus(status) {
+            if (confirm('Are you sure you want to update the recovery status to "' + status + '"?')) {
+                fetch('@Url.Action("UpdateRecoveryStatus", "Injuries")?injuryId=@Model.Id&recoveryStatus=' + status, {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('Error updating status: ' + error.message);
+                });
+            }
+        }
+    </script>
+}
+
+@functions {
+    private string GetInjuryTypeBadge(string injuryType)
+    {
+        return injuryType switch
+        {
+            "Fracture" or "Dislocation" or "Concussion" => "bg-danger",
+            "Sprain" or "Strain" or "Muscle Tear" or "Ligament Tear" => "bg-warning",
+            "Tendinitis" or "Contusion" => "bg-info",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 10px 0;
+        border-left: 2px solid #dee2e6;
+        padding-left: 20px;
+        margin-left: 10px;
+    }
+
+        .timeline-item:last-child {
+            border-left: 2px solid transparent;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+
+        .timeline-item.active::before {
+            background: #ffc107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3);
+        }
+
+        .timeline-item.completed::before {
+            background: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
+        }
+
+        .timeline-item.future::before {
+            background: #17a2b8;
+            box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.3);
+        }
+
+    .timeline-date {
+        font-weight: bold;
+        color: #495057;
+        font-size: 0.9em;
+    }
+
+    .timeline-content {
+        margin-top: 5px;
+    }
+
+    .player-avatar {
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>

@@ -1,0 +1,322 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model List<PlayerCreateViewModel>
+@{
+    ViewData["Title"] = "Create Players";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>Create Multiple Players</h4>
+                    <div>
+                        <button type="button" class="btn btn-success btn-sm" id="addRowBtn">
+                            <i class="fas fa-plus"></i> Add Row
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm" id="addFiveRowsBtn">
+                            <i class="fas fa-plus"></i> Add 5 Rows
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <form asp-action="CreateMultiple" method="post" id="playersForm">
+                        @Html.AntiForgeryToken()
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover mb-0" id="playersTable">
+                                <thead class="thead-light sticky-top">
+                                    <tr>
+                                        <th style="width: 40px;">#</th>
+                                        <th style="width: 200px;">Name <span class="text-danger">*</span></th>
+                                        <th style="width: 80px;">Age</th>
+                                        <th style="width: 150px;">Position <span class="text-danger">*</span></th>
+                                        <th style="width: 150px;">National Team</th>
+                                        <th style="width: 150px;">School</th>
+                                        <th style="width: 150px;">Date of Birth</th>
+                                        <th style="width: 150px;">Contact Number</th>
+                                        <th style="width: 150px;">Emergency Contact</th>
+                                        <th style="width: 150px;">Team</th>
+                                        <th style="width: 100px;">Jersey #</th>
+                                        <th style="width: 60px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playersTableBody">
+                                    <!-- Rows will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-muted">Total Rows: <strong id="rowCount">0</strong></span>
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save All Players
+                                    </button>
+                                    <a asp-action="Index" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i>
+                <strong>Tips:</strong>
+                <ul class="mb-0">
+                    <li>Fields marked with <span class="text-danger">*</span> are required</li>
+                    <li>You can add multiple players at once and submit them all together</li>
+                    <li>Team assignment is optional - players can be created without a team</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #f8f9fa;
+        }
+
+        #playersTable {
+            font-size: 0.9rem;
+        }
+
+            #playersTable input,
+            #playersTable select {
+                border: 1px solid #ced4da;
+                padding: 0.375rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+                #playersTable input:focus,
+                #playersTable select:focus {
+                    border-color: #80bdff;
+                    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+                }
+
+            #playersTable tbody tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        .delete-row-btn {
+            cursor: pointer;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        let rowCounter = 0;
+        const teams = @Html.Raw(Json.Serialize(ViewBag.Teams as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>()));
+
+        function addPlayerRow() {
+            const tbody = document.getElementById('playersTableBody');
+            const row = document.createElement('tr');
+            row.id = `row-${rowCounter}`;
+
+            // Build team options
+            let teamOptions = '<option value="">No Team</option>';
+            if (teams && teams.length > 0) {
+                teams.forEach(team => {
+                    teamOptions += `<option value="${team.value}">${team.text}</option>`;
+                });
+            }
+
+            row.innerHTML = `
+                <td class="text-center">${rowCounter + 1}</td>
+                <td>
+                    <input type="text"
+                           name="Players[${rowCounter}].Name"
+                           class="form-control form-control-sm"
+                           placeholder="Full Name"
+                           required />
+                </td>
+                <td>
+                    <input type="number"
+                           name="Players[${rowCounter}].Age"
+                           class="form-control form-control-sm"
+                           min="5"
+                           max="100"
+                           placeholder="Age" />
+                </td>
+                <td>
+                    <select name="Players[${rowCounter}].Position"
+                            class="form-control form-control-sm"
+                            required>
+                        <option value="">Select Position</option>
+                        <option value="Goalkeeper">Goalkeeper</option>
+                        <option value="Defender">Defender</option>
+                        <option value="Midfielder">Midfielder</option>
+                        <option value="Forward">Forward</option>
+                        <option value="Winger">Winger</option>
+                        <option value="Striker">Striker</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text"
+                           name="Players[${rowCounter}].NationalTeam"
+                           class="form-control form-control-sm"
+                           placeholder="National Team" />
+                </td>
+                <td>
+                    <input type="text"
+                           name="Players[${rowCounter}].School"
+                           class="form-control form-control-sm"
+                           placeholder="School Name" />
+                </td>
+                <td>
+                    <input type="date"
+                           name="Players[${rowCounter}].DateOfBirth"
+                           class="form-control form-control-sm" />
+                </td>
+                <td>
+                    <input type="text"
+                           name="Players[${rowCounter}].ContactNumber"
+                           class="form-control form-control-sm"
+                           placeholder="+264..." />
+                </td>
+                <td>
+                    <input type="text"
+                           name="Players[${rowCounter}].EmergencyContact"
+                           class="form-control form-control-sm"
+                           placeholder="+264..." />
+                </td>
+                <td>
+                    <select name="Players[${rowCounter}].TeamId"
+                            class="form-control form-control-sm">
+                        ${teamOptions}
+                    </select>
+                </td>
+                <td>
+                    <input type="number"
+                           name="Players[${rowCounter}].JerseyNumber"
+                           class="form-control form-control-sm"
+                           min="1"
+                           max="99"
+                           placeholder="#" />
+                </td>
+                <td class="text-center">
+                    <button type="button"
+                            class="btn btn-danger btn-sm delete-row-btn"
+                            onclick="deleteRow(${rowCounter})"
+                            title="Delete row">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+            rowCounter++;
+            updateRowCount();
+        }
+
+        function deleteRow(rowId) {
+            const row = document.getElementById(`row-${rowId}`);
+            if (row) {
+                row.remove();
+                updateRowNumbers();
+                updateRowCount();
+            }
+        }
+
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#playersTableBody tr');
+            rows.forEach((row, index) => {
+                const firstCell = row.querySelector('td:first-child');
+                if (firstCell) {
+                    firstCell.textContent = index + 1;
+                }
+            });
+        }
+
+        function updateRowCount() {
+            const count = document.querySelectorAll('#playersTableBody tr').length;
+            document.getElementById('rowCount').textContent = count;
+        }
+
+        // Event listeners
+        document.getElementById('addRowBtn').addEventListener('click', function() {
+            addPlayerRow();
+        });
+
+        document.getElementById('addFiveRowsBtn').addEventListener('click', function() {
+            for (let i = 0; i < 5; i++) {
+                addPlayerRow();
+            }
+        });
+
+        // Form submission validation
+        document.getElementById('playersForm').addEventListener('submit', function(e) {
+            const rows = document.querySelectorAll('#playersTableBody tr');
+
+            if (rows.length === 0) {
+                e.preventDefault();
+                alert('Please add at least one player before submitting.');
+                return false;
+            }
+
+            // Basic validation
+            let isValid = true;
+            rows.forEach(row => {
+                const requiredInputs = row.querySelectorAll('input[required], select[required]');
+                requiredInputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        input.classList.remove('is-invalid');
+                    }
+                });
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields (marked with *).');
+                return false;
+            }
+        });
+
+        // Remove invalid class on input/change
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('is-invalid')) {
+                e.target.classList.remove('is-invalid');
+            }
+        });
+
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('is-invalid')) {
+                e.target.classList.remove('is-invalid');
+            }
+        });
+
+        // Initialize with 3 empty rows (matching Teams functionality)
+        for (let i = 0; i < 3; i++) {
+            addPlayerRow();
+        }
+    </script>
+}

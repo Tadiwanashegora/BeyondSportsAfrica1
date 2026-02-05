@@ -1,0 +1,249 @@
+﻿
+@using BeyondSportsNamibia.Controllers
+@using BeyondSportsNamibia.Models.ViewModels
+@model PaginatedList<MatchViewModel>
+
+@{
+    ViewData["Title"] = "Matches";
+    var currentTenantId = ViewBag.CurrentTenantId as int? ?? 0;
+    var canCreateMatches = ViewBag.CanCreateMatches as bool? ?? false;
+}
+
+<h1>Matches</h1>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="row g-3">
+                    <div class="col-md-2">
+                        <select name="typeFilter" class="form-control">
+                            <option value="">All Types</option>
+                            @foreach (var type in ViewBag.TypeOptions as List<SelectListItem>)
+                            {
+                                <option value="@type.Value" selected="@(ViewData["TypeFilter"]?.ToString() == type.Value)">
+                                    @type.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="statusFilter" class="form-control">
+                            <option value="">All Statuses</option>
+                            @foreach (var status in ViewBag.StatusOptions as List<SelectListItem>)
+                            {
+                                <option value="@status.Value" selected="@(ViewData["StatusFilter"]?.ToString() == status.Value)">
+                                    @status.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="date" name="dateFrom" value="@ViewData["DateFrom"]"
+                               class="form-control" placeholder="From Date" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="date" name="dateTo" value="@ViewData["DateTo"]"
+                               class="form-control" placeholder="To Date" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a asp-action="Index" class="btn btn-secondary">Reset</a>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        @if (canCreateMatches)
+                        {
+                            <a asp-action="Create" class="btn btn-success">Schedule Match</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Date & Time</th>
+                <th>Match</th>
+                <th>Type</th>
+                <th>Score</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var match in Model)
+            {
+                <tr>
+                    <td>
+                        <strong>@match.MatchDate.ToString("dd/MM/yyyy")</strong><br />
+                        <small>@match.MatchDate.ToString("HH:mm")</small>
+                    </td>
+                    <td>
+                        <div class="match-teams">
+                            <div class="team home-team">
+                                <strong>@match.HomeTeam</strong>
+                            </div>
+                            <div class="vs">vs</div>
+                            <div class="team away-team">
+                                <strong>@match.AwayTeam</strong>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(match.Stage))
+                        {
+                            <small class="text-muted">@match.Stage @(!string.IsNullOrEmpty(match.GroupName) ? $"({match.GroupName})" : "")</small>
+                        }
+                    </td>
+                    <td>
+                        <span class="badge @(match.MatchType == "League" ? "bg-primary" : "bg-info")">
+                            @match.MatchType
+                        </span>
+                    </td>
+                    <td>
+                        @if (match.HomeScore.HasValue && match.AwayScore.HasValue)
+                        {
+                            <div class="score-display">
+                                <span class="home-score @(match.HomeScore > match.AwayScore ? "fw-bold text-success" : "")">
+                                    @match.HomeScore
+                                </span>
+                                <span class="score-separator">-</span>
+                                <span class="away-score @(match.AwayScore > match.HomeScore ? "fw-bold text-success" : "")">
+                                    @match.AwayScore
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not played</span>
+                        }
+                    </td>
+                    <td>@match.Venue</td>
+                    <td>
+                        @{
+                            var statusClass = match.Status switch
+                            {
+                                "Scheduled" => "bg-secondary",
+                                "InProgress" => "bg-warning",
+                                "Completed" => "bg-success",
+                                "Postponed" => "bg-info",
+                                "Cancelled" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @statusClass">@match.Status</span>
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a asp-action="Details" asp-route-id="@match.Id" asp-route-type="@match.MatchType"
+                               class="btn btn-sm btn-info">View</a>
+
+                            @* Only owner org or admin can edit/update/live *@
+                            @if (User.IsInRole("Admin") || match.TenantId == currentTenantId)
+                            {
+                                @if (match.Status == "Scheduled" || match.Status == "Postponed")
+                                {
+                                    <a asp-action="Edit" asp-route-id="@match.Id" asp-route-type="@match.MatchType"
+                                       class="btn btn-sm btn-warning">Edit</a>
+                                }
+                                @if (match.Status == "Scheduled" || match.Status == "InProgress")
+                                {
+                                    <a asp-action="UpdateScore" asp-route-id="@match.Id" asp-route-type="@match.MatchType"
+                                       class="btn btn-sm btn-success">Update Score</a>
+                                }
+                                @if (match.Status == "InProgress")
+                                {
+                                    <a asp-action="Live" asp-route-id="@match.Id" asp-route-type="@match.MatchType"
+                                       class="btn btn-sm btn-danger">Live</a>
+                                }
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@{
+    var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+}
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @prevDisabled">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex - 1)"
+               asp-route-typeFilter="@ViewData["TypeFilter"]"
+               asp-route-statusFilter="@ViewData["StatusFilter"]"
+               asp-route-dateFrom="@ViewData["DateFrom"]"
+               asp-route-dateTo="@ViewData["DateTo"]">
+                Previous
+            </a>
+        </li>
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pageNumber="@i"
+                   asp-route-typeFilter="@ViewData["TypeFilter"]"
+                   asp-route-statusFilter="@ViewData["StatusFilter"]"
+                   asp-route-dateFrom="@ViewData["DateFrom"]"
+                   asp-route-dateTo="@ViewData["DateTo"]">
+                    @i
+                </a>
+            </li>
+        }
+        <li class="page-item @nextDisabled">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex + 1)"
+               asp-route-typeFilter="@ViewData["TypeFilter"]"
+               asp-route-statusFilter="@ViewData["StatusFilter"]"
+               asp-route-dateFrom="@ViewData["DateFrom"]"
+               asp-route-dateTo="@ViewData["DateTo"]">
+                Next
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<style>
+    .match-teams {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .team {
+        flex: 1;
+    }
+
+    .vs {
+        font-weight: bold;
+        color: #6c757d;
+    }
+
+    .home-team {
+        text-align: right;
+    }
+
+    .away-team {
+        text-align: left;
+    }
+
+    .score-display {
+        font-size: 1.2em;
+        font-weight: bold;
+    }
+
+    .score-separator {
+        margin: 0 5px;
+    }
+</style>

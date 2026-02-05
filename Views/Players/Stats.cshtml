@@ -1,0 +1,319 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model List<PlayerStatsViewModel>
+
+@{
+    ViewData["Title"] = "Player Statistics";
+    var playerName = ViewBag.PlayerName;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>@playerName - Statistics</h1>
+                <div>
+                    <a asp-action="Details" asp-route-id="@Model.FirstOrDefault()?.PlayerId" class="btn btn-info">Back to Player</a>
+                    <a asp-action="Index" class="btn btn-secondary">All Players</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Season-by-Season Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Season</th>
+                                        <th>Games</th>
+                                        <th>Goals</th>
+                                        <th>Assists</th>
+                                        <th>Scores</th>
+                                        <th>Passes</th>
+                                        <th>Tackles</th>
+                                        <th>Dribbles</th>
+                                        <th>Goals/Game</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var season in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@season.SeasonYear</strong>
+                                            </td>
+                                            <td>@season.GamesPlayed</td>
+                                            <td>
+                                                @if (season.GoalsScored > 0)
+                                                {
+                                                    <span class="badge bg-success">@season.GoalsScored</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (season.Assists > 0)
+                                                {
+                                                    <span class="badge bg-info">@season.Assists</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>0</span>
+                                                }
+                                            </td>
+                                            <td>@season.Scores</td>
+                                            <td>
+                                                @if (season.PassesCompleted + season.PassesFailed > 0)
+                                                {
+                                                    var passRate = (decimal)season.PassesCompleted / (season.PassesCompleted + season.PassesFailed) * 100;
+                                                    <span class="badge @(passRate >= 80 ? "bg-success" : passRate >= 70 ? "bg-warning" : "bg-danger")">
+                                                        @passRate.ToString("F0")%
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span>N/A</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (season.TacklesCompleted + season.TacklesFailed > 0)
+                                                {
+                                                    var tackleRate = (decimal)season.TacklesCompleted / (season.TacklesCompleted + season.TacklesFailed) * 100;
+                                                    <span class="badge @(tackleRate >= 80 ? "bg-success" : tackleRate >= 70 ? "bg-warning" : "bg-danger")">
+                                                        @tackleRate.ToString("F0")%
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span>N/A</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (season.DribblesCompleted + season.DribblesFailed > 0)
+                                                {
+                                                    var dribbleRate = (decimal)season.DribblesCompleted / (season.DribblesCompleted + season.DribblesFailed) * 100;
+                                                    <span class="badge @(dribbleRate >= 80 ? "bg-success" : dribbleRate >= 70 ? "bg-warning" : "bg-danger")">
+                                                        @dribbleRate.ToString("F0")%
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span>N/A</span>
+                                                }
+                                            </td>
+                                            <td>
+    @if (season.GamesPlayed > 0)
+    {
+        var goalsPerGame = (decimal)season.GoalsScored / season.GamesPlayed;
+        <span class="badge @(goalsPerGame >= 0.5m ? "bg-success" : goalsPerGame >= 0.2m ? "bg-info" : "bg-secondary")">
+            @goalsPerGame.ToString("F2")
+        </span>
+    }
+    else
+    {
+        <span>0.00</span>
+    }
+</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Goals & Assists Over Seasons</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="goalsAssistsChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Games Played</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="gamesChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Career Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h3>@Model.Sum(s => s.GamesPlayed)</h3>
+                                    <small class="text-muted">Total Games</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h3>@Model.Sum(s => s.GoalsScored)</h3>
+                                    <small class="text-muted">Total Goals</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h3>@Model.Sum(s => s.Assists)</h3>
+                                    <small class="text-muted">Total Assists</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h3>
+                                        @{
+                                            var totalGames = Model.Sum(s => s.GamesPlayed);
+                                            var totalGoals = Model.Sum(s => s.GoalsScored);
+                                            var careerAvg = totalGames > 0 ? (decimal)totalGoals / totalGames : 0;
+                                        }
+                                        @careerAvg.ToString("F2")
+                                    </h3>
+                                    <small class="text-muted">Career Goals/Game</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>No Statistics Available</h4>
+            <p>This player does not have any recorded statistics yet.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (Model.Any())
+            {
+                    <text>
+                    // Goals & Assists Chart
+                    var goalsAssistsCtx = document.getElementById('goalsAssistsChart').getContext('2d');
+                    var goalsAssistsChart = new Chart(goalsAssistsCtx, {
+                        type: 'line',
+                        data: {
+                            labels: [@Html.Raw(string.Join(", ", Model.Select(s => $"'{s.SeasonYear}'")))],
+                            datasets: [{
+                                label: 'Goals',
+                                data: [@string.Join(", ", Model.Select(s => s.GoalsScored))],
+                                borderColor: '#28a745',
+                                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                tension: 0.1
+                            }, {
+                                label: 'Assists',
+                                data: [@string.Join(", ", Model.Select(s => s.Assists))],
+                                borderColor: '#17a2b8',
+                                backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Count'
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Games Played Chart
+                    var gamesCtx = document.getElementById('gamesChart').getContext('2d');
+                    var gamesChart = new Chart(gamesCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: [@Html.Raw(string.Join(", ", Model.Select(s => $"'{s.SeasonYear}'")))],
+                            datasets: [{
+                                label: 'Games Played',
+                                data: [@string.Join(", ", Model.Select(s => s.GamesPlayed))],
+                                backgroundColor: '#17a2b8',
+                                borderColor: '#117a8b',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Games'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}
+
+<style>
+    .stat-box {
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        background: #f8f9fa;
+    }
+
+        .stat-box h3 {
+            margin: 0;
+            font-weight: bold;
+            color: #343a40;
+        }
+
+        .stat-box small {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+</style>

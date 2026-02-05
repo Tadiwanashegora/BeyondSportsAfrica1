@@ -1,0 +1,223 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+
+@model TournamentCreateViewModel
+
+@{
+    ViewData["Title"] = "Create New Tournament";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Create New Tournament</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="TournamentName" class="form-label">Tournament Name</label>
+                                    <input asp-for="TournamentName" class="form-control" />
+                                    <span asp-validation-for="TournamentName" class="text-danger"></span>
+                                    <small class="form-text text-muted">e.g., "Summer Cup 2024"</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="TournamentType" class="form-label">Tournament Type</label>
+                                    <select asp-for="TournamentType" class="form-control">
+                                        <option value="Knockout">Knockout</option>
+                                        <option value="Group + Knockout">Group + Knockout</option>
+                                        <option value="League">League (Round Robin)</option>
+                                        <option value="Friendly">Friendly</option>
+                                    </select>
+                                    <span asp-validation-for="TournamentType" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="AgeGroup" class="form-label">Age Group</label>
+                                    <select asp-for="AgeGroup" class="form-control">
+                                        <option value="">Select Age Group</option>
+                                        <option value="U10">Under 7</option>
+                                        <option value="U10">Under 8</option>
+                                        <option value="U10">Under 9</option>
+                                        <option value="U10">Under 10</option>
+                                        <option value="U12">Under 12</option>
+                                        <option value="U14">Under 14</option>
+                                        <option value="U16">Under 16</option>
+                                        <option value="U18">Under 18</option>
+                                        <option value="U21">Under 21</option>
+                                        <option value="Senior">Senior</option>
+                                    </select>
+                                    <span asp-validation-for="AgeGroup" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Venue" class="form-label">Venue</label>
+                                    <input asp-for="Venue" class="form-control" />
+                                    <span asp-validation-for="Venue" class="text-danger"></span>
+                                    <small class="form-text text-muted">Main tournament venue</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Dates</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="StartDate" class="form-label">Start Date</label>
+                                    <input asp-for="StartDate" type="date" class="form-control" />
+                                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="EndDate" class="form-label">End Date</label>
+                                    <input asp-for="EndDate" type="date" class="form-control" />
+                                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                                    <small class="form-text text-muted">Tournament duration: <span id="durationDays">7</span> days</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Additional Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                            <small class="form-text text-muted">Optional tournament description, rules, or notes</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">Create Tournament</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Tournament Types</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="fas fa-trophy text-warning"></i> Knockout</h6>
+                        <p class="small">Single elimination bracket. Lose and you're out.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-layer-group text-primary"></i> Group + Knockout</h6>
+                        <p class="small">Group stage followed by knockout rounds.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-table text-success"></i> League</h6>
+                        <p class="small">Round robin format. Each team plays every other team.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-handshake text-info"></i> Friendly</h6>
+                        <p class="small">Non-competitive matches for practice or fun.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Next Steps</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <strong>Create tournament</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-users text-primary"></i>
+                            Add teams to tournament
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-calendar-alt text-info"></i>
+                            Schedule matches
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-chart-line text-warning"></i>
+                            Track results and standings
+                        </li>
+                        <li>
+                            <i class="fas fa-award text-danger"></i>
+                            Declare winner
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const startDateInput = document.getElementById('StartDate');
+            const endDateInput = document.getElementById('EndDate');
+            const durationSpan = document.getElementById('durationDays');
+
+            // Set default dates
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+
+            startDateInput.valueAsDate = today;
+            endDateInput.valueAsDate = nextWeek;
+
+            // Calculate duration
+            function calculateDuration() {
+                if (startDateInput.value && endDateInput.value) {
+                    const start = new Date(startDateInput.value);
+                    const end = new Date(endDateInput.value);
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    durationSpan.textContent = diffDays;
+                }
+            }
+
+            startDateInput.addEventListener('change', calculateDuration);
+            endDateInput.addEventListener('change', calculateDuration);
+
+            // Initial calculation
+            calculateDuration();
+        });
+    </script>
+}

@@ -1,0 +1,99 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model List<LeagueStandingViewModel>
+
+@{
+    ViewData["Title"] = "League Standings";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>@ViewBag.LeagueName - @ViewBag.Season</h1>
+        <a asp-action="Details" asp-route-id="@ViewBag.LeagueId" class="btn btn-secondary">Back to League</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>League Standings</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Team</th>
+                            <th>Played</th>
+                            <th>Won</th>
+                            <th>Drawn</th>
+                            <th>Lost</th>
+                            <th>GF</th>
+                            <th>GA</th>
+                            <th>GD</th>
+                            <th>Points</th>
+                            <th>Form</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var standing in Model)
+                        {
+                            <tr>
+                                <td><strong>@standing.Position</strong></td>
+                                <td>
+                                    <a asp-controller="Teams" asp-action="Details" asp-route-id="@standing.TeamId">
+                                        @standing.TeamName
+                                    </a>
+                                </td>
+                                <td>@standing.MatchesPlayed</td>
+                                <td>@standing.Wins</td>
+                                <td>@standing.Draws</td>
+                                <td>@standing.Losses</td>
+                                <td>@standing.GoalsFor</td>
+                                <td>@standing.GoalsAgainst</td>
+                                <td>@standing.GoalDifference</td>
+                                <td><strong>@standing.Points</strong></td>
+                                <td>
+                                    @* Form indicators (W/Win, D/Draw, L/Loss) *@
+                                    <span class="badge badge-success">W</span>
+                                    <span class="badge badge-warning">D</span>
+                                    <span class="badge badge-danger">L</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6>Scoring System</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-futbol text-success mr-2"></i> Win: 3 points</li>
+                        <li><i class="fas fa-handshake text-warning mr-2"></i> Draw: 1 point</li>
+                        <li><i class="fas fa-times-circle text-danger mr-2"></i> Loss: 0 points</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6>Tiebreakers</h6>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Points</li>
+                        <li>Goal Difference</li>
+                        <li>Goals For</li>
+                        <li>Head-to-Head Record</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

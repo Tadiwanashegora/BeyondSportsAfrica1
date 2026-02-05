@@ -1,0 +1,173 @@
+﻿@{
+    ViewData["Title"] = "Add Selector Score";
+    var assessmentId = ViewBag.AssessmentId;
+    var selectorNumber = ViewBag.SelectorNumber;
+    var totalSelectors = ViewBag.TotalSelectors;
+    var hasHeadCoach = ViewBag.HasHeadCoach;
+    var playerName = ViewBag.PlayerName;
+}
+
+<h2>Add Selector Score</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="alert alert-info mb-3">
+            <h5>Player: @playerName</h5>
+            <p>Selector @selectorNumber of @totalSelectors</p>
+            <p>Head Coach Assessment: @(hasHeadCoach ? "Included" : "Not Included")</p>
+        </div>
+
+        <form asp-action="SubmitSelectorScore" method="post">
+            <input type="hidden" name="assessmentId" value="@assessmentId" />
+            <input type="hidden" name="selectorNumber" value="@selectorNumber" />
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Score Categories (Max 5% each)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="fitnessScore" class="control-label">Fitness</label>
+                        <div class="input-group">
+                            <input type="number" id="fitnessScore" name="fitnessScore"
+                                   class="form-control" min="0" max="5" step="0.1" value="0" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="form-text text-muted">Physical fitness and conditioning</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="skillsScore" class="control-label">Skills</label>
+                        <div class="input-group">
+                            <input type="number" id="skillsScore" name="skillsScore"
+                                   class="form-control" min="0" max="5" step="0.1" value="0" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="form-text text-muted">Technical skills and ability</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gameIntelligenceScore" class="control-label">Game Intelligence</label>
+                        <div class="input-group">
+                            <input type="number" id="gameIntelligenceScore" name="gameIntelligenceScore"
+                                   class="form-control" min="0" max="5" step="0.1" value="0" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="form-text text-muted">Tactical understanding and decision making</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="attitudeScore" class="control-label">Attitude</label>
+                        <div class="input-group">
+                            <input type="number" id="attitudeScore" name="attitudeScore"
+                                   class="form-control" min="0" max="5" step="0.1" value="0" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="form-text text-muted">Work ethic, coachability, and teamwork</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="potentialScore" class="control-label">Potential</label>
+                        <div class="input-group">
+                            <input type="number" id="potentialScore" name="potentialScore"
+                                   class="form-control" min="0" max="5" step="0.1" value="0" required />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <small class="form-text text-muted">Future development potential</small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div id="totalScore" class="text-center">
+                        <h4>Total Score: <span id="scoreTotal" class="font-weight-bold">0</span> / 25%</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Submit Score for Selector @selectorNumber" class="btn btn-success btn-lg" />
+                <a asp-action="AssessmentDetails" asp-route-id="@assessmentId" class="btn btn-secondary">Back to Assessment</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Scoring Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <h6>Scoring Scale (0-5%):</h6>
+                <ul>
+                    <li><strong>5%:</strong> Excellent - World class</li>
+                    <li><strong>4%:</strong> Very Good - Professional level</li>
+                    <li><strong>3%:</strong> Good - Competitive</li>
+                    <li><strong>2%:</strong> Average - Adequate</li>
+                    <li><strong>1%:</strong> Below Average - Needs work</li>
+                    <li><strong>0%:</strong> Poor - Major concerns</li>
+                </ul>
+
+                <div class="alert alert-warning">
+                    <strong>Remember:</strong> Each selector can assign up to 5% per category (25% total).
+                    The Head Coach can assign up to 15% per category (75% total).
+                </div>
+
+                <div class="progress mb-2">
+                    <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <small>Progress: <span id="progressText">0%</span> of maximum score</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Calculate total score
+        function calculateTotal() {
+            var fitness = parseFloat(document.getElementById('fitnessScore').value) || 0;
+            var skills = parseFloat(document.getElementById('skillsScore').value) || 0;
+            var intelligence = parseFloat(document.getElementById('gameIntelligenceScore').value) || 0;
+            var attitude = parseFloat(document.getElementById('attitudeScore').value) || 0;
+            var potential = parseFloat(document.getElementById('potentialScore').value) || 0;
+
+            var total = fitness + skills + intelligence + attitude + potential;
+            var percentage = (total / 25) * 100;
+
+            document.getElementById('scoreTotal').textContent = total.toFixed(1);
+
+            // Update progress bar
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage.toFixed(0) + '%';
+
+            // Color code based on total
+            var totalElement = document.getElementById('scoreTotal');
+            if (total > 20) {
+                totalElement.style.color = 'green';
+                document.getElementById('progressBar').className = 'progress-bar bg-success';
+            } else if (total > 15) {
+                totalElement.style.color = 'blue';
+                document.getElementById('progressBar').className = 'progress-bar bg-primary';
+            } else if (total > 10) {
+                totalElement.style.color = 'orange';
+                document.getElementById('progressBar').className = 'progress-bar bg-warning';
+            } else {
+                totalElement.style.color = 'red';
+                document.getElementById('progressBar').className = 'progress-bar bg-danger';
+            }
+        }
+
+        // Add event listeners to all score inputs
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', calculateTotal);
+            input.addEventListener('change', function() {
+                if (this.value > 5) this.value = 5;
+                if (this.value < 0) this.value = 0;
+                calculateTotal();
+            });
+        });
+
+        // Initialize calculation
+        calculateTotal();
+    </script>
+}

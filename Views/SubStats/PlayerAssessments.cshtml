@@ -1,0 +1,53 @@
+﻿[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult>
+    SubmitHeadCoachScore(int assessmentId,
+    decimal fitnessScore, decimal skillsScore, decimal gameIntelligenceScore,
+    decimal attitudeScore, decimal potentialScore, string comments)
+    {
+    var tenantId = GetCurrentTenantId();
+
+    // Check if head coach score already exists
+    var existingScore = await _context.HeadCoachScores
+    .FirstOrDefaultAsync(hcs => hcs.AssessmentId == assessmentId &&
+    hcs.TenantId == tenantId);
+
+    if (existingScore != null)
+    {
+    // Update existing score
+    existingScore.FitnessScorePercentage = Math.Min(fitnessScore, 15);
+    existingScore.SkillsScorePercentage = Math.Min(skillsScore, 15);
+    existingScore.GameIntelligenceScorePercentage = Math.Min(gameIntelligenceScore, 15);
+    existingScore.AttitudeScorePercentage = Math.Min(attitudeScore, 15);
+    existingScore.PotentialScorePercentage = Math.Min(potentialScore, 15);
+    existingScore.Comments = comments;
+    existingScore.ScoredDate = DateTime.Now;
+
+    _context.Update(existingScore);
+    }
+    else
+    {
+    // Create new score
+    var score = new HeadCoachScore
+    {
+    AssessmentId = assessmentId,
+    FitnessScorePercentage = Math.Min(fitnessScore, 15),
+    SkillsScorePercentage = Math.Min(skillsScore, 15),
+    GameIntelligenceScorePercentage = Math.Min(gameIntelligenceScore, 15),
+    AttitudeScorePercentage = Math.Min(attitudeScore, 15),
+    PotentialScorePercentage = Math.Min(potentialScore, 15),
+    Comments = comments,
+    ScoredDate = DateTime.Now,
+    TenantId = tenantId
+    };
+
+    _context.Add(score);
+    }
+
+    await _context.SaveChangesAsync();
+
+    // Recalculate totals
+    await CalculateAssessmentTotal(assessmentId);
+
+    return RedirectToAction(nameof(AssessmentDetails), new { id = assessmentId });
+    }

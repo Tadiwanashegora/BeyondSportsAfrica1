@@ -1,0 +1,133 @@
+﻿@using BeyondSportsNamibia.Models.ViewModels
+@model AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Attendance Details";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Attendance Record Details</h1>
+                <div>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Event Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Event Name:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.EventName</strong>
+                        </dd>
+
+                        <dt class="col-sm-3">Event Type:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge @GetEventTypeBadge(Model.EventType)">
+                                @Model.EventType
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-3">Date & Time:</dt>
+                        <dd class="col-sm-9">
+                            @Model.EventDate.ToString("dddd, dd MMMM yyyy")<br />
+                            @Model.EventDate.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-3">Number of Attendees:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-primary" style="font-size: 1.2em;">
+                                @Model.NumberOfAttendees
+                            </span>
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.MatchDetails))
+                        {
+                            <dt class="col-sm-3">Match Details:</dt>
+                            <dd class="col-sm-9">@Model.MatchDetails</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.TrainingDetails))
+                        {
+                            <dt class="col-sm-3">Training Details:</dt>
+                            <dd class="col-sm-9">@Model.TrainingDetails</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group-vertical w-100" role="group">
+                        <a asp-action="ExportReport"
+                           asp-route-fromDate="@Model.EventDate.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.EventDate.ToString("yyyy-MM-dd")"
+                           class="btn btn-success mb-2">
+                            <i class="fas fa-download"></i> Export This Record
+                        </a>
+                        <button type="button" class="btn btn-primary mb-2" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Record
+                        </button>
+                        <a href="@Url.Action("Index", new { dateFrom = Model.EventDate.ToString("yyyy-MM-dd"), dateTo = Model.EventDate.ToString("yyyy-MM-dd") })"
+                           class="btn btn-warning">
+                            <i class="fas fa-calendar"></i> View All for This Date
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Attendance Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="display-4">@Model.NumberOfAttendees</div>
+                        <p class="text-muted">Total Attendees</p>
+                    </div>
+                    <hr />
+                    <p class="small">
+                        <i class="fas fa-info-circle"></i>
+                        This record represents the total attendance for this specific event.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetEventTypeBadge(string eventType)
+    {
+        return eventType switch
+        {
+            "Match" => "bg-success",
+            "Training" => "bg-primary",
+            "Other" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<style>
+    .display-4 {
+        font-size: 3.5rem;
+        font-weight: bold;
+        color: #343a40;
+    }
+</style>

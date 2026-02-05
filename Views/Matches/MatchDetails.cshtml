@@ -1,0 +1,413 @@
+﻿@using BeyondSportsNamibia.Controllers
+@model MatchDetailsViewModel
+
+@{
+    ViewData["Title"] = "Match Details";
+    var matchType = ViewBag.MatchType as string;
+    var returnId = matchType == "League" ? ViewBag.LeagueId : ViewBag.TournamentId;
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>Match Details</h1>
+                <div>
+                    @if (matchType == "League")
+                    {
+                        <a asp-action="Index" asp-controller="Leagues" asp-route-id="@returnId" class="btn btn-secondary">Back to League</a>
+                    }
+                    else
+                    {
+                        <a asp-action="Details" asp-controller="Tournaments" asp-route-id="@returnId" class="btn btn-secondary">Back to Tournament</a>
+                    }
+                    <a asp-action="Index" class="btn btn-info">All Matches</a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Match Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col-md-5 text-end">
+                            <h3>@Model.HomeTeam</h3>
+                            <small class="text-muted">Home Team</small>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="score-display">
+                                @if (Model.HomeScore.HasValue && Model.AwayScore.HasValue)
+                                {
+                                    <h1>
+                                        <span class="home-score @(Model.HomeScore > Model.AwayScore ? "text-success" : "")">
+                                            @Model.HomeScore
+                                        </span>
+                                        <span class="score-separator">-</span>
+                                        <span class="away-score @(Model.AwayScore > Model.HomeScore ? "text-success" : "")">
+                                            @Model.AwayScore
+                                        </span>
+                                    </h1>
+                                }
+                                else
+                                {
+                                    <h3 class="text-muted">vs</h3>
+                                }
+                            </div>
+                            <div class="match-status">
+                                @{
+                                    var statusClass = Model.Status switch
+                                    {
+                                        "Scheduled" => "badge-secondary",
+                                        "InProgress" => "badge-warning",
+                                        "Completed" => "badge-success",
+                                        "Postponed" => "badge-info",
+                                        "Cancelled" => "badge-danger",
+                                        _ => "badge-secondary"
+                                    };
+                                }
+                                <span class="badge @statusClass">@Model.Status</span>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-start">
+                            <h3>@Model.AwayTeam</h3>
+                            <small class="text-muted">Away Team</small>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Date & Time:</strong><br />
+                            @Model.MatchDate.ToString("dddd, dd MMMM yyyy")<br />
+                            @Model.MatchDate.ToString("HH:mm")
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Venue:</strong><br />
+                            @Model.Venue
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Type:</strong><br />
+                            <span class="badge @(matchType == "League" ? "bg-primary" : "bg-info")">
+                                @Model.MatchType
+                                @if (matchType == "League" && Model.MatchWeek.HasValue)
+                                {
+                                    <span> - Week @Model.MatchWeek</span>
+                                }
+                                @if (matchType == "Tournament" && !string.IsNullOrEmpty(Model.Stage))
+                                {
+                                    <span> - @Model.Stage</span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Match Events -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Match Events</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.MatchEvents.Any())
+                    {
+                        <div class="timeline">
+                            @foreach (var evt in Model.MatchEvents.OrderBy(e => e.MinuteOfEvent))
+                            {
+                                <div class="timeline-item @(evt.EventType == "Goal" ? "goal-event" : "")">
+                                    <div class="timeline-time">@evt.MinuteOfEvent'</div>
+                                    <div class="timeline-content">
+                                        @if (evt.EventType == "Goal")
+                                        {
+                                            <span class="badge bg-success">GOAL!</span>
+                                            <strong>@evt.PlayerName</strong>
+                                            @if (!string.IsNullOrEmpty(evt.AssistedByPlayerName))
+                                            {
+                                                <span class="text-muted">(assist: @evt.AssistedByPlayerName)</span>
+                                            }
+                                        }
+                                        else if (evt.EventType == "Yellow Card")
+                                        {
+                                            <span class="badge bg-warning">Yellow Card</span>
+                                            <strong>@evt.PlayerName</strong>
+                                        }
+                                        else if (evt.EventType == "Red Card")
+                                        {
+                                            <span class="badge bg-danger">Red Card</span>
+                                            <strong>@evt.PlayerName</strong>
+                                        }
+                                        else if (evt.EventType == "Substitution")
+                                        {
+                                            <span class="badge bg-info">Substitution</span>
+                                            <strong>@evt.PlayerName</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@evt.EventType</span>
+                                            <strong>@evt.PlayerName</strong>
+                                        }
+                                        @if (!string.IsNullOrEmpty(evt.Notes))
+                                        {
+                                            <div class="text-muted small">@evt.Notes</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No events recorded for this match.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Statistics -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Player Statistics</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.PlayerStats.Any())
+                    {
+                        <div class="accordion" id="playerStatsAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingHome">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseHome" aria-expanded="true" aria-controls="collapseHome">
+                                        @Model.HomeTeam
+                                    </button>
+                                </h2>
+                                <div id="collapseHome" class="accordion-collapse collapse show"
+                                     aria-labelledby="headingHome" data-bs-parent="#playerStatsAccordion">
+                                    <div class="accordion-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Player</th>
+                                                        <th>Goals</th>
+                                                        <th>Assists</th>
+                                                        <th>Rating</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var stat in Model.PlayerStats.Where(s => s.TeamName == Model.HomeTeam))
+                                                    {
+                                                        <tr>
+                                                            <td>@stat.PlayerName</td>
+                                                            <td>
+                                                                @if (stat.Goals > 0)
+                                                                {
+                                                                    <span class="badge bg-success">@stat.Goals</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>0</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (stat.Assists > 0)
+                                                                {
+                                                                    <span class="badge bg-info">@stat.Assists</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>0</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge @(stat.Rating >= 7 ? "bg-success" : stat.Rating >= 6 ? "bg-warning" : "bg-danger")">
+                                                                    @(string.Format("{0:F1}", stat.Rating))
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingAway">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseAway" aria-expanded="false" aria-controls="collapseAway">
+                                        @Model.AwayTeam
+                                    </button>
+                                </h2>
+                                <div id="collapseAway" class="accordion-collapse collapse"
+                                     aria-labelledby="headingAway" data-bs-parent="#playerStatsAccordion">
+                                    <div class="accordion-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Player</th>
+                                                        <th>Goals</th>
+                                                        <th>Assists</th>
+                                                        <th>Rating</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var stat in Model.PlayerStats.Where(s => s.TeamName == Model.AwayTeam))
+                                                    {
+                                                        <tr>
+                                                            <td>@stat.PlayerName</td>
+                                                            <td>
+                                                                @if (stat.Goals > 0)
+                                                                {
+                                                                    <span class="badge bg-success">@stat.Goals</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>0</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (stat.Assists > 0)
+                                                                {
+                                                                    <span class="badge bg-info">@stat.Assists</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>0</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge @(stat.Rating >= 7 ? "bg-success" : stat.Rating >= 6 ? "bg-warning" : "bg-danger")">
+                                                                    @(string.Format("{0:F1}", stat.Rating))
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a asp-action="StatsEntry" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                               class="btn btn-sm btn-outline-success">
+                                Edit/Add Statistics
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No player statistics recorded.</p>
+                        <a asp-action="StatsEntry" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                           class="btn btn-sm btn-success">
+                            Add Statistics
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Match Actions -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Match Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group-vertical w-100" role="group">
+                        @if (Model.Status == "Scheduled" || Model.Status == "Postponed")
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                               class="btn btn-warning mb-2">Edit Match Details</a>
+                        }
+                        @if (Model.Status == "Scheduled" || Model.Status == "InProgress")
+                        {
+                            <a asp-action="UpdateScore" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                               class="btn btn-success mb-2">Update Score</a>
+                        }
+                        @if (Model.Status == "InProgress")
+                        {
+                            <a asp-action="Live" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                               class="btn btn-danger mb-2">Go to Live Match</a>
+                        }
+                        @if (Model.Status == "Completed" && !Model.PlayerStats.Any())
+                        {
+                            <a asp-action="StatsEntry" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                               class="btn btn-primary mb-2">Add Player Statistics</a>
+                        }
+                        <a asp-action="MatchStats" asp-controller="Stats" asp-route-id="@Model.Id" asp-route-type="@matchType"
+                           class="btn btn-secondary">View Detailed Statistics</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .score-display {
+        margin: 20px 0;
+    }
+
+        .score-display h1 {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+    .home-score, .away-score {
+        display: inline-block;
+        min-width: 50px;
+    }
+
+    .score-separator {
+        margin: 0 20px;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 20px;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 10px 0;
+        border-left: 2px solid #dee2e6;
+        padding-left: 20px;
+        margin-left: 10px;
+    }
+
+        .timeline-item:last-child {
+            border-left: 2px solid transparent;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+
+    .goal-event::before {
+        background: #28a745;
+    }
+
+    .timeline-time {
+        font-weight: bold;
+        color: #495057;
+    }
+
+    .timeline-content {
+        margin-top: 5px;
+    }
+</style>

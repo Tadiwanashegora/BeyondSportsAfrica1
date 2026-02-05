@@ -1,0 +1,117 @@
+﻿@using BeyondSportsNamibia.Controllers
+@using BeyondSportsNamibia.Models.ViewModels
+@model PaginatedList<LeagueViewModel>
+
+@{
+    ViewData["Title"] = "Leagues";
+    var currentTenantId = ViewBag.CurrentTenantId as int? ?? 0;
+    var canCreateLeagues = ViewBag.CanCreateLeagues as bool? ?? false;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Leagues</h1>
+
+        @* Show create only to admin or organisation users *@
+        @if (canCreateLeagues)
+        {
+            <a asp-action="Create" class="btn btn-primary">Create New League</a>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-md-8">
+                    <form method="get" class="form-inline">
+                        <div class="form-group mr-2">
+                            <label class="mr-2">Status:</label>
+                            <select name="statusFilter" class="form-control" onchange="this.form.submit()">
+                                <option value="">All</option>
+                                <option value="Upcoming" selected="@(ViewData["StatusFilter"]?.ToString() == "Upcoming")">Upcoming</option>
+                                <option value="Active" selected="@(ViewData["StatusFilter"]?.ToString() == "Active")">Active</option>
+                                <option value="Completed" selected="@(ViewData["StatusFilter"]?.ToString() == "Completed")">Completed</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>League Name</th>
+                            <th>Season</th>
+                            <th>Division</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.LeagueName</td>
+                                <td>@item.Season</td>
+                                <td>@item.Division</td>
+                                <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                                <td>@item.EndDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge badge-@(item.Status == "Active" ? "success" : item.Status == "Upcoming" ? "info" : "secondary")">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+
+                                    @* Show Edit/Delete only to owner org or admin *@
+                                    @if (User.IsInRole("Admin") || item.TenantId == currentTenantId)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @{
+                var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+                var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+            }
+
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @prevDisabled">
+                        <a asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageIndex - 1)"
+                           asp-route-statusFilter="@ViewData["StatusFilter"]"
+                           class="page-link">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                            <a asp-action="Index"
+                               asp-route-pageNumber="@i"
+                               asp-route-statusFilter="@ViewData["StatusFilter"]"
+                               class="page-link">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @nextDisabled">
+                        <a asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageIndex + 1)"
+                           asp-route-statusFilter="@ViewData["StatusFilter"]"
+                           class="page-link">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

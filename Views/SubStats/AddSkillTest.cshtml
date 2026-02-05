@@ -1,0 +1,139 @@
+﻿@{
+    ViewData["Title"] = "Add Skill Test";
+    var assessment = ViewBag.Assessment as SubStatsAssessment;
+    var skillCategories = ViewBag.SkillCategories as List<SelectListItem>;
+}
+
+<h2>Add Skill Test</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5>Assessment Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Player:</strong> @assessment?.Player?.Name</p>
+                <p><strong>Date:</strong> @assessment?.AssessmentDate.ToString("dd/MM/yyyy")</p>
+                <p><strong>Type:</strong> @assessment?.AssessmentType</p>
+            </div>
+        </div>
+
+        <form asp-action="SubmitSkillTest" method="post">
+            <input type="hidden" name="assessmentId" value="@assessment?.Id" />
+
+            <div class="form-group">
+                <label for="skillCategory" class="control-label">Skill Category *</label>
+                <select id="skillCategory" name="skillCategory" class="form-control" required>
+                    <option value="">-- Select Skill Category --</option>
+                    @foreach (var category in skillCategories)
+                    {
+                        <option value="@category.Value">@category.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="testName" class="control-label">Test Name *</label>
+                <input type="text" id="testName" name="testName" class="form-control"
+                       placeholder="e.g., Short Pass Accuracy, Dribbling Course, etc." required />
+            </div>
+
+            <div class="form-group">
+                <label for="attempts" class="control-label">Number of Attempts</label>
+                <input type="number" id="attempts" name="attempts"
+                       class="form-control" min="1" />
+            </div>
+
+            <div class="form-group">
+                <label for="successful" class="control-label">Successful Attempts</label>
+                <input type="number" id="successful" name="successful"
+                       class="form-control" min="0" />
+                <small id="successRate" class="form-text text-muted"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="rating" class="control-label">Rating (1-10)</label>
+                <input type="number" id="rating" name="rating"
+                       class="form-control" min="1" max="10" />
+                <small class="form-text text-muted">1 = Poor, 10 = Excellent</small>
+            </div>
+
+            <div class="form-group">
+                <label for="notes" class="control-label">Notes</label>
+                <textarea id="notes" name="notes" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Add Skill Test" class="btn btn-primary" />
+                <a asp-action="AssessmentDetails" asp-route-id="@assessment?.Id" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Skill Test Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <h6>Passing Tests:</h6>
+                <ul>
+                    <li><strong>Short Pass Accuracy:</strong> 10 passes over 10m to target</li>
+                    <li><strong>Long Pass Accuracy:</strong> 5 passes over 30m to target area</li>
+                    <li><strong>Weighted Pass:</strong> Pass to moving teammate</li>
+                </ul>
+
+                <h6>Dribbling Tests:</h6>
+                <ul>
+                    <li><strong>Dribbling Course:</strong> Time to complete cone course</li>
+                    <li><strong>Ball Control:</strong> Juggling, keep-ups</li>
+                    <li><strong>1v1 Dribbling:</strong> Success rate against defender</li>
+                </ul>
+
+                <h6>Shooting Tests:</h6>
+                <ul>
+                    <li><strong>Finishing:</strong> Shots from different positions</li>
+                    <li><strong>Accuracy:</strong> Shots on target percentage</li>
+                    <li><strong>Power:</strong> Shot velocity measurement</li>
+                </ul>
+
+                <h6>Defending Tests:</h6>
+                <ul>
+                    <li><strong>Tackling:</strong> Success rate in 1v1 situations</li>
+                    <li><strong>Positioning:</strong> Defensive shape and awareness</li>
+                    <li><strong>Heading:</strong> Defensive and attacking headers</li>
+                </ul>
+
+                <h6>Possession Tests:</h6>
+                <ul>
+                    <li><strong>Ball Retention:</strong> Time under pressure</li>
+                    <li><strong>Turnovers:</strong> Lost possession count</li>
+                    <li><strong>Recovery:</strong> Regaining possession</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Calculate success rate
+        function calculateSuccessRate() {
+            var attempts = parseInt(document.getElementById('attempts').value) || 0;
+            var successful = parseInt(document.getElementById('successful').value) || 0;
+
+            if (attempts > 0 && successful <= attempts) {
+                var rate = (successful / attempts) * 100;
+                document.getElementById('successRate').textContent =
+                    'Success Rate: ' + rate.toFixed(1) + '%';
+            } else {
+                document.getElementById('successRate').textContent = '';
+            }
+        }
+
+        document.getElementById('attempts').addEventListener('input', calculateSuccessRate);
+        document.getElementById('successful').addEventListener('input', calculateSuccessRate);
+    </script>
+}
